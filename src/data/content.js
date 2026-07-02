@@ -118,6 +118,22 @@ export const navigationData = [
       { id: "events-delegation", title: "Event Delegation" },
     ],
   },
+  {
+    id: "js-toolkit",
+    title: "10. JS Toolkit — Snippets",
+    icon: "Wrench",
+    topics: [
+      { id: "toolkit-array",      title: "⚡ Array Patterns" },
+      { id: "toolkit-object",     title: "📦 Object Patterns" },
+      { id: "toolkit-string",     title: "🔤 String & Regex" },
+      { id: "toolkit-async",      title: "⏳ Async Patterns" },
+      { id: "toolkit-error",      title: "🛡️ Error Handling" },
+      { id: "toolkit-functional", title: "🔧 Functional Patterns" },
+      { id: "toolkit-oop",        title: "🏗️ OOP Design Patterns" },
+      { id: "toolkit-dom",        title: "🖥️ DOM Patterns" },
+      { id: "toolkit-utility",    title: "🛠️ Utility Functions" },
+    ],
+  },
 ];
 
 // ============================================================
@@ -1174,6 +1190,232 @@ const topStudentNames = students
 
 console.log(topStudentNames); // ["Bình: 92", "Emi: 88", "An: 85"]`,
       },
+      {
+        type: "subsection",
+        title: "Khái niệm về map()",
+        text: "**`map()`** là một phương thức tích hợp sẵn của Array trong JavaScript. Nó tạo ra một **mảng mới** từ mảng ban đầu bằng cách áp dụng một hàm (`callback`) cho từng phần tử. Ưu điểm nổi bật: giúp chuyển đổi và xử lý dữ liệu một cách dễ dàng mà **hoàn toàn không làm thay đổi mảng gốc**.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Cú pháp đầy đủ của map()",
+        code: `// Cú pháp đầy đủ
+let newArray = array.map(function(currentValue, index, arr) {
+  // return giá trị mới cho phần tử của mảng mới
+}, thisArg);
+
+// ──── Giải thích từng tham số ────
+// currentValue  (bắt buộc) : Giá trị phần tử đang được duyệt
+// index         (tùy chọn) : Chỉ số (vị trí) của phần tử trong mảng
+// arr           (tùy chọn) : Mảng gốc đang gọi map()
+// thisArg       (tùy chọn) : Đối tượng làm từ khóa 'this' trong callback`,
+      },
+      {
+        type: "table",
+        headers: ["Tham Số", "Bắt Buộc?", "Giải Thích Chi Tiết"],
+        rows: [
+          ["`currentValue`", "✅ Bắt buộc", "Giá trị của phần tử hiện tại đang được duyệt qua trong mảng."],
+          ["`index`", "⬜ Tùy chọn", "Vị trí (chỉ số) của phần tử hiện tại trong mảng, bắt đầu từ `0`."],
+          ["`arr`", "⬜ Tùy chọn", "Chính là mảng gốc đang gọi phương thức `map()`."],
+          ["`thisArg`", "⬜ Tùy chọn", "Giá trị được sử dụng làm từ khóa `this` bên trong hàm `callback`."],
+        ],
+      },
+      {
+        type: "note",
+        text: "⚠️ **Lưu ý cực kỳ quan trọng về `thisArg`:** Khi muốn sử dụng `thisArg`, bạn **không được dùng Arrow Function** cho `callback`. Bạn bắt buộc phải dùng **regular function** (hàm thông thường) để từ khóa `this` có thể trỏ đúng vào đối tượng được truyền. Arrow Function tự ràng buộc `this` với scope bên ngoài, khiến `thisArg` bị bỏ qua hoàn toàn.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Ứng dụng thisArg trong map()",
+        code: `// ──── thisArg: Gắn ngữ cảnh (context) cho callback ────
+
+// 1. Tạo một đối tượng config chứa phương thức tính toán
+const config = {
+  calculate(value) {
+    return value * 3;
+  }
+};
+
+// 2. Mảng ban đầu
+const m2 = [1, 2, 3];
+
+// 3. Sử dụng map() kết hợp thisArg
+//    → 'this' bên trong callback sẽ trỏ đến đối tượng 'config'
+const kq = m2.map(function(v1) {
+  return this.calculate(v1); // this = config
+}, config);
+
+console.log(kq); // [3, 6, 9]
+
+// ──── So sánh: Arrow Function → thisArg BỊ BỎ QUA ────
+const kqSai = m2.map((v1) => {
+  // 'this' ở đây KHÔNG phải config, mà là scope bên ngoài (window/undefined)
+  // return this.calculate(v1); // ❌ TypeError!
+  return v1;
+}, config);
+
+console.log(kqSai); // [1, 2, 3] — thisArg không có tác dụng với Arrow Function`,
+      },
+      {
+        type: "subsection",
+        title: "Khái niệm về filter()",
+        text: "**`filter()`** là phương thức tích hợp sẵn của Array, tạo ra một **mảng mới** chỉ chứa những phần tử **thỏa mãn điều kiện** do hàm `callback` kiểm tra. Hàm `callback` phải trả về `true` (giữ lại) hoặc `false` (bỏ qua). Mảng gốc **không bị thay đổi**.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Cú pháp đầy đủ của filter()",
+        code: `// Cú pháp đầy đủ
+let newArray = array.filter(function(currentValue, index, arr) {
+  // return true  → giữ lại phần tử
+  // return false → loại bỏ phần tử
+}, thisArg);
+
+// ──── Giải thích từng tham số ────
+// currentValue  (bắt buộc) : Giá trị phần tử đang được kiểm tra
+// index         (tùy chọn) : Chỉ số (vị trí) của phần tử trong mảng
+// arr           (tùy chọn) : Mảng gốc đang gọi filter()
+// thisArg       (tùy chọn) : Đối tượng làm từ khóa 'this' trong callback`,
+      },
+      {
+        type: "table",
+        headers: ["Tham Số", "Bắt Buộc?", "Giải Thích Chi Tiết"],
+        rows: [
+          ["`currentValue`", "✅ Bắt buộc", "Giá trị phần tử hiện tại đang được đưa vào kiểm tra điều kiện."],
+          ["`index`", "⬜ Tùy chọn", "Vị trí (chỉ số) của phần tử hiện tại trong mảng, bắt đầu từ `0`."],
+          ["`arr`", "⬜ Tùy chọn", "Chính là mảng gốc đang gọi phương thức `filter()`."],
+          ["`thisArg`", "⬜ Tùy chọn", "Giá trị được dùng làm từ khóa `this` bên trong `callback` (chỉ dùng với regular function)."],
+        ],
+      },
+      {
+        type: "note",
+        text: "💡 **Điểm khác biệt với `map()`:** `filter()` **không bao giờ thay đổi số phần tử theo chiều tăng** — mảng mới luôn có độ dài **bằng hoặc ngắn hơn** mảng gốc. Nếu không phần tử nào thỏa điều kiện, nó trả về **mảng rỗng `[]`**, không trả về `null` hay `undefined`.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Ứng dụng thực tiễn của filter()",
+        code: `const products = [
+  { name: "Laptop",   price: 25000000, inStock: true  },
+  { name: "Chuột",   price:   350000, inStock: false },
+  { name: "Bàn phím",price:   890000, inStock: true  },
+  { name: "Màn hình",price: 12000000, inStock: true  },
+  { name: "Tai nghe",price:   650000, inStock: false },
+];
+
+// ──── 1. Lọc sản phẩm còn hàng ────
+const available = products.filter(p => p.inStock);
+console.log(available.map(p => p.name));
+// ["Laptop", "Bàn phím", "Màn hình"]
+
+// ──── 2. Lọc sản phẩm dưới 1 triệu ────
+const affordable = products.filter(p => p.price < 1000000);
+console.log(affordable.map(p => p.name));
+// ["Chuột", "Bàn phím", "Tai nghe"]
+
+// ──── 3. Kết hợp nhiều điều kiện ────
+const bestDeal = products.filter(p => p.inStock && p.price < 1000000);
+console.log(bestDeal.map(p => p.name));
+// ["Bàn phím"]
+
+// ──── 4. Loại bỏ phần tử falsy khỏi mảng ────
+const mixed = [0, "Hello", "", null, 42, undefined, false, "JS"];
+const cleaned = mixed.filter(Boolean); // Truyền hàm Boolean làm callback
+console.log(cleaned); // ["Hello", 42, "JS"]
+
+// ──── 5. Xóa phần tử trùng lặp (thay thế bằng Set) ────
+const nums = [1, 2, 2, 3, 3, 3, 4];
+const unique = nums.filter((val, idx, arr) => arr.indexOf(val) === idx);
+console.log(unique); // [1, 2, 3, 4]`,
+      },
+      {
+        type: "subsection",
+        title: "Khái niệm về reduce()",
+        text: "**`reduce()`** là phương thức mạnh nhất trong bộ ba, dùng để **thu gọn (fold)** toàn bộ mảng xuống **một giá trị duy nhất**. Giá trị đó có thể là: số, chuỗi, object, hoặc thậm chí một mảng mới. Bản chất là duyệt từng phần tử, **tích lũy** kết quả vào một biến gọi là **accumulator**, rồi trả về giá trị cuối cùng.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Cú pháp đầy đủ của reduce()",
+        code: `// Cú pháp đầy đủ
+let result = array.reduce(function(accumulator, currentValue, index, arr) {
+  // return giá trị mới của accumulator
+}, initialValue);
+
+// ──── Giải thích từng tham số ────
+// accumulator   (bắt buộc) : Biến tích lũy — lưu kết quả sau mỗi lần lặp
+// currentValue  (bắt buộc) : Giá trị phần tử hiện tại đang được xử lý
+// index         (tùy chọn) : Chỉ số phần tử hiện tại trong mảng
+// arr           (tùy chọn) : Mảng gốc đang gọi reduce()
+// initialValue  (khuyến nghị): Giá trị khởi tạo ban đầu cho accumulator`,
+      },
+      {
+        type: "table",
+        headers: ["Tham Số", "Bắt Buộc?", "Giải Thích Chi Tiết"],
+        rows: [
+          ["`accumulator`", "✅ Bắt buộc", "Biến tích lũy — nhận giá trị trả về từ lần gọi trước. Ở lần đầu, nó là `initialValue` (nếu có) hoặc phần tử đầu tiên của mảng."],
+          ["`currentValue`", "✅ Bắt buộc", "Giá trị phần tử hiện tại đang được xử lý trong vòng lặp."],
+          ["`index`", "⬜ Tùy chọn", "Chỉ số phần tử hiện tại. Bắt đầu từ `0` nếu có `initialValue`, từ `1` nếu không có."],
+          ["`arr`", "⬜ Tùy chọn", "Chính là mảng gốc đang gọi phương thức `reduce()`."],
+          ["`initialValue`", "⚠️ Khuyến nghị", "Giá trị khởi đầu cho `accumulator`. **Luôn nên khai báo** để tránh lỗi với mảng rỗng và hành vi không đoán trước."],
+        ],
+      },
+      {
+        type: "note",
+        text: "⚠️ **Luôn truyền `initialValue`!** Nếu bỏ qua, `reduce()` sẽ lấy phần tử đầu tiên làm `accumulator` và bắt đầu duyệt từ phần tử thứ 2. Khi mảng rỗng `[]` mà không có `initialValue`, JS sẽ ném ra lỗi **`TypeError`**.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Ứng dụng thực tiễn của reduce()",
+        code: `const orders = [
+  { product: "Laptop",    qty: 1, price: 25000000 },
+  { product: "Chuột",     qty: 2, price:   350000 },
+  { product: "Bàn phím",  qty: 1, price:   890000 },
+  { product: "Màn hình",  qty: 2, price: 12000000 },
+];
+
+// ──── 1. Tính tổng tiền đơn hàng ────
+const total = orders.reduce((acc, order) => {
+  return acc + order.qty * order.price;
+}, 0); // initialValue = 0
+console.log(total.toLocaleString("vi-VN")); // "50.590.000"
+
+// ──── 2. Đếm số lượng từng loại sản phẩm ────
+const fruits = ["táo", "cam", "táo", "chuối", "cam", "táo"];
+const count = fruits.reduce((acc, fruit) => {
+  acc[fruit] = (acc[fruit] || 0) + 1;
+  return acc;
+}, {}); // initialValue = {}
+console.log(count); // { táo: 3, cam: 2, chuối: 1 }
+
+// ──── 3. Nhóm dữ liệu (Group By) ────
+const people = [
+  { name: "An",   city: "HCM" },
+  { name: "Bình", city: "HN"  },
+  { name: "Chi",  city: "HCM" },
+  { name: "Dũng", city: "HN"  },
+];
+const byCity = people.reduce((acc, person) => {
+  const key = person.city;
+  if (!acc[key]) acc[key] = [];
+  acc[key].push(person.name);
+  return acc;
+}, {});
+console.log(byCity);
+// { HCM: ["An", "Chi"], HN: ["Bình", "Dũng"] }
+
+// ──── 4. Flatten mảng lồng nhau ────
+const nested = [[1, 2], [3, 4], [5, 6]];
+const flat = nested.reduce((acc, arr) => acc.concat(arr), []);
+console.log(flat); // [1, 2, 3, 4, 5, 6]
+
+// ──── 5. Tìm giá trị lớn nhất ────
+const scores = [78, 92, 65, 88, 95, 70];
+const maxScore = scores.reduce((max, score) => score > max ? score : max, -Infinity);
+console.log(maxScore); // 95`,
+      },
     ],
   },
 
@@ -1408,6 +1650,104 @@ console.log(doubled); // { a: 2, b: 4, c: 6 }`,
         type: "note",
         text: "JavaScript là ngôn ngữ **Prototype-based**. Nó không có Class thực sự như Java hay C++. `class` trong ES6 chỉ là **syntax sugar** (cú pháp kẹo ngọt) bọc ngoài Function Constructor và Prototype để code dễ đọc hơn.",
       },
+      {
+        type: "subsection",
+        title: "OOP trong Dự Án Doanh Nghiệp — Khi Nào Nên Dùng?",
+        text: "OOP phù hợp khi bạn có **nhiều đối tượng cùng loại** cần quản lý (users, products, orders). Cấu trúc doanh nghiệp thường chia thành 3 tầng: **Model** (dữ liệu), **Service** (logic nghiệp vụ), **Controller/Handler** (giao tiếp với UI/API).",
+      },
+      {
+        type: "table",
+        headers: ["Tình Huống", "Dùng OOP", "Dùng Functional"],
+        rows: [
+          ["Quản lý nhiều entity cùng loại (User, Product)", "✅ Lý tưởng (Class blueprint)", "⬜ Được nhưng verbose hơn"],
+          ["Trạng thái phức tạp (private state, encapsulation)", "✅ Private fields (#)", "⬜ Cần closure phức tạp"],
+          ["Logic pipeline thuần túy (transform data)", "⬜ Quá nặng", "✅ Lý tưởng (map/filter/reduce)"],
+          ["Tái sử dụng logic qua nhiều loại (kế thừa)", "✅ extends + super", "⬜ Cần HOF phức tạp"],
+          ["Config, Logger, Singleton", "✅ Static class", "⬜ Được nhưng module export đơn giản hơn"],
+        ],
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "ENTERPRISE PATTERN: Service Layer (3-tầng chuẩn doanh nghiệp)",
+        code: `// ══════════════════════════════════════════
+// PATTERN: Service Layer — Tầng Logic Nghiệp Vụ
+// Dùng trong: React services, Node.js MVC, Vue composables
+// ══════════════════════════════════════════
+
+// ① MODEL — Định nghĩa cấu trúc dữ liệu
+class UserModel {
+  constructor({ id, name, email, role = "user", createdAt = new Date() }) {
+    this.id = id;
+    this.name = name;
+    this.email = email;
+    this.role = role;
+    this.createdAt = createdAt;
+  }
+
+  toJSON() {
+    return { id: this.id, name: this.name, email: this.email, role: this.role };
+  }
+
+  isAdmin() {
+    return this.role === "admin";
+  }
+}
+
+// ② SERVICE — Chứa toàn bộ logic nghiệp vụ
+class UserService {
+  #users = new Map();
+  #nextId = 1;
+
+  create(data) {
+    if (!data.name || !data.email) throw new Error("Name và email là bắt buộc!");
+    if (this.#findByEmail(data.email)) throw new Error("Email đã tồn tại!");
+
+    const user = new UserModel({ ...data, id: this.#nextId++ });
+    this.#users.set(user.id, user);
+    return user;
+  }
+
+  findById(id) {
+    const user = this.#users.get(id);
+    if (!user) throw new Error(\`User #\${id} không tồn tại!\`);
+    return user;
+  }
+
+  findAll(filter = {}) {
+    let users = Array.from(this.#users.values());
+    if (filter.role) users = users.filter(u => u.role === filter.role);
+    return users;
+  }
+
+  update(id, data) {
+    const user = this.findById(id);
+    Object.assign(user, data);
+    return user;
+  }
+
+  delete(id) {
+    const user = this.findById(id);
+    this.#users.delete(id);
+    return user;
+  }
+
+  #findByEmail(email) {
+    return Array.from(this.#users.values()).find(u => u.email === email);
+  }
+}
+
+// ③ USAGE — Giao tiếp với Service (giống Controller trong MVC)
+const userService = new UserService(); // Thường dùng Singleton
+
+const an = userService.create({ name: "Nguyen Van An", email: "an@email.com" });
+const admin = userService.create({ name: "Admin", email: "admin@co.com", role: "admin" });
+
+console.log(userService.findAll());                  // All users
+console.log(userService.findAll({ role: "admin" })); // Only admins
+console.log(an.isAdmin()); // false
+userService.update(an.id, { name: "Nguyen Van An (Updated)" });`,
+      },
     ],
   },
 
@@ -1579,6 +1919,138 @@ const sv3 = SinhVien.create({ fullName: "Le Van Chi", id: "SV003", score: 78 });
 // typeof class → "function" (vẫn là function bên dưới)
 console.log(typeof SinhVien); // "function"`,
       },
+      {
+        type: "subsection",
+        title: "ENTERPRISE: Repository Pattern",
+        text: "**Repository Pattern** là pattern phổ biến nhất trong doanh nghiệp để **tách biệt logic truy xuất dữ liệu** khỏi logic nghiệp vụ. Repository là lớp trung gian giữa Service và nguồn dữ liệu (API, Database, localStorage). Khi đổi backend, chỉ cần thay Repository — không chạm vào Service.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Repository Pattern — Dùng trong mọi dự án có API",
+        code: `// ══════════════════════════════════════════
+// PATTERN: Repository — Tầng Truy Xuất Dữ Liệu
+// Dùng khi: Có API calls, muốn dễ test (mock), dễ đổi data source
+// ══════════════════════════════════════════
+
+class ProductRepository {
+  #baseUrl;
+
+  constructor(baseUrl = "/api/products") {
+    this.#baseUrl = baseUrl;
+  }
+
+  async getAll(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const res = await fetch(\`\${this.#baseUrl}?\${query}\`);
+    if (!res.ok) throw new Error(\`HTTP \${res.status}: \${res.statusText}\`);
+    return res.json();
+  }
+
+  async getById(id) {
+    const res = await fetch(\`\${this.#baseUrl}/\${id}\`);
+    if (res.status === 404) throw new Error(\`Product #\${id} không tồn tại!\`);
+    if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+    return res.json();
+  }
+
+  async create(data) {
+    const res = await fetch(this.#baseUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error("Tạo sản phẩm thất bại!");
+    return res.json();
+  }
+
+  async update(id, data) {
+    const res = await fetch(\`\${this.#baseUrl}/\${id}\`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(\`Cập nhật #\${id} thất bại!\`);
+    return res.json();
+  }
+
+  async delete(id) {
+    const res = await fetch(\`\${this.#baseUrl}/\${id}\`, { method: "DELETE" });
+    if (!res.ok) throw new Error(\`Xóa #\${id} thất bại!\`);
+    return true;
+  }
+}
+
+// ── Sử dụng trong ProductService ──
+const productRepo = new ProductRepository();
+
+async function loadDashboard() {
+  const [products, featured] = await Promise.all([
+    productRepo.getAll({ limit: 20, sort: "price" }),
+    productRepo.getAll({ featured: true }),
+  ]);
+  return { products, featured };
+}`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Singleton Pattern — Config Manager, Logger, Database Connection",
+        code: `// ══════════════════════════════════════════
+// PATTERN: Singleton — Đảm bảo chỉ có 1 instance duy nhất
+// Dùng khi: Config, Logger, Database pool, EventBus
+// ══════════════════════════════════════════
+
+class AppConfig {
+  static #instance = null; // Giữ instance duy nhất
+
+  #config = {};
+
+  // Constructor private bằng cách kiểm tra
+  constructor() {
+    if (AppConfig.#instance) {
+      return AppConfig.#instance; // Trả về instance cũ
+    }
+    // Khởi tạo config mặc định
+    this.#config = {
+      apiUrl: "https://api.example.com",
+      timeout: 5000,
+      env: "development",
+      version: "1.0.0",
+    };
+    AppConfig.#instance = this;
+  }
+
+  static getInstance() {
+    if (!AppConfig.#instance) {
+      new AppConfig();
+    }
+    return AppConfig.#instance;
+  }
+
+  get(key) {
+    return this.#config[key];
+  }
+
+  set(key, value) {
+    this.#config[key] = value;
+  }
+
+  getAll() {
+    return { ...this.#config }; // Trả về bản sao
+  }
+}
+
+// ── Dùng ở bất kỳ file nào → cùng 1 instance ──
+const config1 = AppConfig.getInstance();
+const config2 = AppConfig.getInstance();
+
+console.log(config1 === config2);    // true — cùng 1 object!
+console.log(config1.get("apiUrl")); // "https://api.example.com"
+
+config1.set("env", "production");
+console.log(config2.get("env")); // "production" — đồng bộ!`,
+      },
     ],
   },
 
@@ -1668,6 +2140,138 @@ console.log(gv.login()); // "Dr. Bình đã đăng nhập"
 console.log(sv instanceof SinhVien);  // true
 console.log(sv instanceof NguoiDung); // true ← kế thừa!
 console.log(gv instanceof SinhVien);  // false`,
+      },
+      {
+        type: "subsection",
+        title: "ENTERPRISE: Strategy Pattern — Đổi Thuật Toán Không Cần Sửa Code",
+        text: "**Strategy Pattern** dùng khi bạn cần **nhiều cách xử lý khác nhau** cho cùng một tác vụ. Thay vì dùng `if/else` dài, mỗi Strategy là một class con với cùng interface. Ứng dụng thực tế: Payment Gateway, Shipping Calculator, Sort Algorithm, Export Format.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Strategy Pattern — Payment Gateway (MoMo / ZaloPay / Card)",
+        code: `// ══════════════════════════════════════════
+// PATTERN: Strategy — Đổi thuật toán linh hoạt
+// Dùng khi: Nhiều cách thực hiện cùng 1 tác vụ, muốn dễ mở rộng
+// ══════════════════════════════════════════
+
+// ① Base Strategy (định nghĩa interface chung)
+class PaymentStrategy {
+  pay(amount) {
+    throw new Error("pay() phải được override bởi class con!");
+  }
+  getMethodName() {
+    throw new Error("getMethodName() phải được override!");
+  }
+}
+
+// ② Concrete Strategies — mỗi class con 1 thuật toán
+class MoMoPayment extends PaymentStrategy {
+  #phoneNumber;
+  constructor(phoneNumber) {
+    super();
+    this.#phoneNumber = phoneNumber;
+  }
+  pay(amount) {
+    console.log(\`💜 MoMo: Thanh toán \${amount.toLocaleString()}đ từ SĐT \${this.#phoneNumber}\`);
+    return { success: true, method: "momo", amount };
+  }
+  getMethodName() { return "MoMo Wallet"; }
+}
+
+class ZaloPayPayment extends PaymentStrategy {
+  pay(amount) {
+    console.log(\`🔵 ZaloPay: Thanh toán \${amount.toLocaleString()}đ\`);
+    return { success: true, method: "zalopay", amount };
+  }
+  getMethodName() { return "ZaloPay"; }
+}
+
+class CreditCardPayment extends PaymentStrategy {
+  #cardNumber;
+  constructor(cardNumber) {
+    super();
+    this.#cardNumber = cardNumber;
+  }
+  pay(amount) {
+    const masked = "*".repeat(12) + this.#cardNumber.slice(-4);
+    console.log(\`💳 Card: Thanh toán \${amount.toLocaleString()}đ qua thẻ \${masked}\`);
+    return { success: true, method: "card", amount };
+  }
+  getMethodName() { return "Credit Card"; }
+}
+
+// ③ Context — Lớp sử dụng Strategy
+class CheckoutService {
+  #strategy;
+
+  setPaymentMethod(strategy) {
+    if (!(strategy instanceof PaymentStrategy)) {
+      throw new Error("Strategy phải là instance của PaymentStrategy!");
+    }
+    this.#strategy = strategy;
+    return this; // method chaining
+  }
+
+  checkout(orderTotal) {
+    if (!this.#strategy) throw new Error("Chưa chọn phương thức thanh toán!");
+    console.log(\`\\n📦 Đơn hàng: \${orderTotal.toLocaleString()}đ\`);
+    console.log(\`Phương thức: \${this.#strategy.getMethodName()}\`);
+    return this.#strategy.pay(orderTotal);
+  }
+}
+
+// ── Sử dụng — thay đổi strategy không cần sửa CheckoutService ──
+const checkout = new CheckoutService();
+
+checkout.setPaymentMethod(new MoMoPayment("0909123456")).checkout(250_000);
+checkout.setPaymentMethod(new ZaloPayPayment()).checkout(180_000);
+checkout.setPaymentMethod(new CreditCardPayment("4111111111111234")).checkout(1_500_000);`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Factory Pattern — Tạo Object Linh Hoạt",
+        code: `// ══════════════════════════════════════════
+// PATTERN: Factory — Tạo object không cần biết class cụ thể
+// Dùng khi: Tạo nhiều loại object khác nhau từ config/data
+// ══════════════════════════════════════════
+
+class TextNotification {
+  send(to, message) {
+    console.log(\`📱 SMS → \${to}: \${message}\`);
+  }
+}
+class EmailNotification {
+  send(to, message) {
+    console.log(\`📧 Email → \${to}: \${message}\`);
+  }
+}
+class PushNotification {
+  send(to, message) {
+    console.log(\`🔔 Push → \${to}: \${message}\`);
+  }
+}
+
+// Factory — quyết định class nào được tạo
+class NotificationFactory {
+  static create(type) {
+    const map = {
+      sms:   TextNotification,
+      email: EmailNotification,
+      push:  PushNotification,
+    };
+    const NotifClass = map[type];
+    if (!NotifClass) throw new Error(\`Loại thông báo không hợp lệ: \${type}\`);
+    return new NotifClass();
+  }
+}
+
+// ── Gọi Factory — không cần biết class cụ thể ──
+["email", "sms", "push"].forEach(type => {
+  const notif = NotificationFactory.create(type);
+  notif.send("user@example.com", "Đơn hàng #123 đã được xác nhận!");
+});`,
       },
     ],
   },
@@ -1801,6 +2405,107 @@ const game = new Game(100);
 game.score = 85;          // ✅ Kích hoạt setter
 console.log(game.score);  // 85 — kích hoạt getter
 // game.score = 150;      // ❌ Error: Score tối đa là 100!`,
+      },
+      {
+        type: "subsection",
+        title: "ENTERPRISE: Observer Pattern — EventEmitter / Pub-Sub",
+        text: "**Observer Pattern** (còn gọi là Pub/Sub) cho phép các object **lắng nghe và phản ứng** khi object khác thay đổi trạng thái, mà không cần ghép cứng (coupling) với nhau. Là nền tảng của các hệ thống event-driven: React state, Node.js EventEmitter, Vue reactive system, WebSocket handlers.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "Observer Pattern — EventEmitter cho hệ thống Pub/Sub",
+        code: `// ══════════════════════════════════════════
+// PATTERN: Observer / EventEmitter
+// Dùng khi: Thông báo nhiều nơi khi có thay đổi, tách biệt module
+// ══════════════════════════════════════════
+
+class EventEmitter {
+  #events = new Map();
+
+  // Đăng ký lắng nghe sự kiện
+  on(event, listener) {
+    if (!this.#events.has(event)) {
+      this.#events.set(event, new Set());
+    }
+    this.#events.get(event).add(listener);
+    return () => this.off(event, listener); // Trả về hàm unsubscribe
+  }
+
+  // Lắng nghe 1 lần rồi tự hủy
+  once(event, listener) {
+    const wrapper = (...args) => {
+      listener(...args);
+      this.off(event, wrapper);
+    };
+    return this.on(event, wrapper);
+  }
+
+  // Hủy lắng nghe
+  off(event, listener) {
+    this.#events.get(event)?.delete(listener);
+    return this;
+  }
+
+  // Phát sự kiện
+  emit(event, ...args) {
+    this.#events.get(event)?.forEach(listener => {
+      try { listener(...args); }
+      catch (err) { console.error(\`EventEmitter error [\${event}]:\`, err); }
+    });
+    return this;
+  }
+}
+
+// ── Ví dụ thực tế: Hệ thống giỏ hàng ──
+class CartStore extends EventEmitter {
+  #items = [];
+
+  addItem(product) {
+    const existing = this.#items.find(i => i.id === product.id);
+    if (existing) {
+      existing.qty++;
+    } else {
+      this.#items.push({ ...product, qty: 1 });
+    }
+    this.emit("change", this.#items); // Thông báo cho tất cả subscribers
+    this.emit("itemAdded", product);
+  }
+
+  removeItem(productId) {
+    this.#items = this.#items.filter(i => i.id !== productId);
+    this.emit("change", this.#items);
+  }
+
+  get total() {
+    return this.#items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  }
+}
+
+// ── Subscribe: UI components lắng nghe store ──
+const cart = new CartStore();
+
+// Badge số lượng trên icon giỏ hàng
+const unsubBadge = cart.on("change", (items) => {
+  const total = items.reduce((s, i) => s + i.qty, 0);
+  console.log(\`🛒 Badge: \${total} sản phẩm\`);
+});
+
+// Toast thông báo khi thêm hàng
+cart.once("itemAdded", (product) => {
+  console.log(\`✅ Toast: Đã thêm "\${product.name}" vào giỏ!\`);
+});
+
+// Kích hoạt
+cart.addItem({ id: 1, name: "Áo thun", price: 150_000 });
+// → "🛒 Badge: 1 sản phẩm"
+// → "✅ Toast: Đã thêm "Áo thun" vào giỏ!"
+
+cart.addItem({ id: 2, name: "Quần jean", price: 350_000 });
+// → "🛒 Badge: 2 sản phẩm"  (toast không còn vì dùng .once())
+
+unsubBadge(); // Hủy lắng nghe badge
+cart.addItem({ id: 1, name: "Áo thun", price: 150_000 }); // Badge không chạy nữa`,
       },
     ],
   },
@@ -4111,4 +4816,1228 @@ console.log(Cart.items); // Vẫn có sau khi reload!`,
       },
     ],
   },
+
+  // ─────────── JS TOOLKIT — SNIPPET COLLECTION ───────────
+
+  "toolkit-array": {
+    id: "toolkit-array",
+    title: "⚡ Array Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "green" },
+    content: [
+      {
+        type: "concept",
+        text: "Bộ sưu tập các **recipe thực chiến** cho Array. Mỗi pattern giải quyết một bài toán thường gặp. Copy → Paste → Dùng ngay.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Group By — Nhóm mảng theo thuộc tính",
+        code: `// 📌 DÙNG KHI: Group sản phẩm theo danh mục, nhóm đơn hàng theo ngày
+// ─────────────────────────────────────────
+const groupBy = (arr, key) =>
+  arr.reduce((acc, item) => {
+    const group = typeof key === "function" ? key(item) : item[key];
+    (acc[group] ??= []).push(item);
+    return acc;
+  }, {});
+
+// Ví dụ
+const orders = [
+  { id: 1, status: "pending",   amount: 100 },
+  { id: 2, status: "shipped",   amount: 200 },
+  { id: 3, status: "pending",   amount: 150 },
+  { id: 4, status: "delivered", amount: 300 },
+];
+const byStatus = groupBy(orders, "status");
+// { pending: [{...},{...}], shipped: [{...}], delivered: [{...}] }
+
+// Group theo hàm tùy chỉnh
+const byPriceRange = groupBy(orders, o => o.amount >= 200 ? "expensive" : "cheap");`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Paginate — Phân trang mảng",
+        code: `// 📌 DÙNG KHI: Hiển thị danh sách phân trang, infinite scroll
+// ─────────────────────────────────────────
+const paginate = (arr, page = 1, limit = 10) => {
+  const total = arr.length;
+  const totalPages = Math.ceil(total / limit);
+  const start = (page - 1) * limit;
+  const data = arr.slice(start, start + limit);
+  return { data, page, limit, total, totalPages, hasNext: page < totalPages };
 };
+
+const products = Array.from({ length: 57 }, (_, i) => ({ id: i + 1, name: \`SP \${i + 1}\` }));
+const page1 = paginate(products, 1, 10);
+console.log(page1.data.length);  // 10
+console.log(page1.totalPages);   // 6
+console.log(page1.hasNext);      // true`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Deduplicate — Loại bỏ trùng lặp",
+        code: `// 📌 DÙNG KHI: Lọc tags trùng, merge danh sách từ nhiều nguồn
+// ─────────────────────────────────────────
+
+// Primitive values
+const unique = arr => [...new Set(arr)];
+console.log(unique([1, 2, 2, 3, 3, 4])); // [1, 2, 3, 4]
+
+// Objects theo key
+const uniqueBy = (arr, key) => {
+  const seen = new Set();
+  return arr.filter(item => {
+    const val = typeof key === "function" ? key(item) : item[key];
+    return seen.has(val) ? false : seen.add(val);
+  });
+};
+
+const users = [
+  { id: 1, name: "An" }, { id: 2, name: "Binh" }, { id: 1, name: "An (dup)" }
+];
+console.log(uniqueBy(users, "id")); // [{ id: 1, name: "An" }, { id: 2, name: "Binh" }]`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "④ Chunk — Chia mảng thành các mảng nhỏ",
+        code: `// 📌 DÙNG KHI: Upload file theo batch, render grid 3 cột, batch API requests
+// ─────────────────────────────────────────
+const chunk = (arr, size) => {
+  const result = [];
+  for (let i = 0; i < arr.length; i += size) {
+    result.push(arr.slice(i, i + size));
+  }
+  return result;
+};
+
+const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+console.log(chunk(items, 3)); // [[1,2,3],[4,5,6],[7,8,9],[10]]
+
+// Dùng để render grid 3 cột
+const products = ["A","B","C","D","E","F","G"];
+const rows = chunk(products, 3);
+// rows.map(row => renderRow(row))`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "⑤ Flatten — Làm phẳng mảng lồng",
+        code: `// 📌 DÙNG KHI: API trả về nested arrays, category tree, comment threads
+// ─────────────────────────────────────────
+
+// Flat 1 cấp (ES2019 native)
+[[1, 2], [3, 4]].flat();         // [1, 2, 3, 4]
+[[1, [2, 3]], [4]].flat(Infinity); // [1, 2, 3, 4] — vô hạn cấp
+
+// Flatten kèm transform (flatMap)
+const sentences = ["Hello World", "JS is cool"];
+const words = sentences.flatMap(s => s.split(" "));
+console.log(words); // ["Hello", "World", "JS", "is", "cool"]
+
+// Flatten và collect
+const categories = [
+  { name: "Tech",   tags: ["js", "ts", "react"] },
+  { name: "Design", tags: ["ui", "ux", "figma"] },
+];
+const allTags = categories.flatMap(c => c.tags);
+console.log(allTags); // ["js", "ts", "react", "ui", "ux", "figma"]`,
+      },
+    ],
+  },
+
+  "toolkit-object": {
+    id: "toolkit-object",
+    title: "📦 Object Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "green" },
+    content: [
+      {
+        type: "concept",
+        text: "Các thao tác **nâng cao với Object** thường xuyên xuất hiện trong dự án thực tế. Từ deep clone đến merge config, pick/omit fields.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Deep Clone — Sao chép hoàn toàn không chia sẻ tham chiếu",
+        code: `// 📌 DÙNG KHI: Copy state trước khi edit, snapshot dữ liệu, undo/redo
+// ─────────────────────────────────────────
+
+// Cách 1: structuredClone (ES2022 — khuyến nghị dùng)
+const original = { a: 1, b: { c: 2 }, arr: [1, 2, 3] };
+const deep = structuredClone(original);
+deep.b.c = 999;
+console.log(original.b.c); // 2 — không bị ảnh hưởng ✅
+
+// Cách 2: JSON (không hỗ trợ Date, Function, undefined)
+const clone = JSON.parse(JSON.stringify(original));
+
+// ❌ Sai lầm phổ biến — Shallow copy (chỉ copy 1 cấp)
+const shallow = { ...original };
+shallow.b.c = 999;
+console.log(original.b.c); // 999 — ĐÃ BỊ ẢNH HƯỞNG! ❌`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Deep Merge — Merge object lồng nhau",
+        code: `// 📌 DÙNG KHI: Merge config với default, merge user settings, patch state
+// ─────────────────────────────────────────
+const deepMerge = (target, ...sources) => {
+  for (const source of sources) {
+    for (const key in source) {
+      if (source[key] instanceof Object && !Array.isArray(source[key])) {
+        target[key] = deepMerge(target[key] ?? {}, source[key]);
+      } else {
+        target[key] = source[key];
+      }
+    }
+  }
+  return target;
+};
+
+const defaults = { theme: "light", lang: "vi", ui: { sidebar: true, density: "normal" } };
+const userSettings = { theme: "dark", ui: { density: "compact" } };
+
+const config = deepMerge({}, defaults, userSettings);
+console.log(config);
+// { theme: "dark", lang: "vi", ui: { sidebar: true, density: "compact" } }`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Pick & Omit — Lọc fields của object",
+        code: `// 📌 DÙNG KHI: Chuẩn bị payload gửi API, loại password trước khi log
+// ─────────────────────────────────────────
+
+// Pick — chỉ lấy các keys được chỉ định
+const pick = (obj, keys) =>
+  Object.fromEntries(keys.filter(k => k in obj).map(k => [k, obj[k]]));
+
+// Omit — loại bỏ các keys được chỉ định
+const omit = (obj, keys) =>
+  Object.fromEntries(Object.entries(obj).filter(([k]) => !keys.includes(k)));
+
+const user = { id: 1, name: "An", email: "an@email.com", password: "secret", role: "admin" };
+
+const publicUser = omit(user, ["password"]);
+// { id: 1, name: "An", email: "an@email.com", role: "admin" }
+
+const loginPayload = pick(user, ["email", "password"]);
+// { email: "an@email.com", password: "secret" }`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "④ Flatten / Unflatten Object — Chuyển đổi nested sang flat",
+        code: `// 📌 DÙNG KHI: Config dotenv, form nested fields, query params
+// ─────────────────────────────────────────
+
+// Flatten: { a: { b: { c: 1 } } } → { "a.b.c": 1 }
+const flattenObj = (obj, prefix = "") =>
+  Object.entries(obj).reduce((acc, [key, val]) => {
+    const path = prefix ? \`\${prefix}.\${key}\` : key;
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      Object.assign(acc, flattenObj(val, path));
+    } else {
+      acc[path] = val;
+    }
+    return acc;
+  }, {});
+
+const nested = { db: { host: "localhost", port: 5432 }, app: { name: "MyApp", debug: true } };
+console.log(flattenObj(nested));
+// { "db.host": "localhost", "db.port": 5432, "app.name": "MyApp", "app.debug": true }`,
+      },
+    ],
+  },
+
+  "toolkit-string": {
+    id: "toolkit-string",
+    title: "🔤 String & Regex Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "green" },
+    content: [
+      {
+        type: "concept",
+        text: "Các pattern **xử lý chuỗi và Regex** thường dùng nhất. Từ validate email đến format văn bản, slug URL, mask số thẻ.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Validate — Email, Phone, URL",
+        code: `// 📌 DÙNG KHI: Validate form trước khi submit, kiểm tra input
+// ─────────────────────────────────────────
+const Validators = {
+  email: (str) => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(str),
+
+  phone: (str) => /^(0|\+84)(3[2-9]|5[2689]|7[06789]|8[0-9]|9[0-9])\d{7}$/.test(str),
+
+  url: (str) => {
+    try { return Boolean(new URL(str)); }
+    catch { return false; }
+  },
+
+  strongPassword: (str) =>
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(str),
+
+  vietnameseName: (str) =>
+    /^[a-zA-ZÀ-ỹ\s]{2,50}$/.test(str.trim()),
+};
+
+console.log(Validators.email("user@example.com"));    // true
+console.log(Validators.phone("0909123456"));           // true
+console.log(Validators.phone("12345"));                // false
+console.log(Validators.url("https://google.com"));    // true
+console.log(Validators.strongPassword("Abc@1234"));   // true`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Slugify — Tạo URL thân thiện SEO",
+        code: `// 📌 DÙNG KHI: Tạo URL slug từ tiêu đề bài viết, tên sản phẩm
+// ─────────────────────────────────────────
+const slugify = (str) => str
+  .toLowerCase()
+  .normalize("NFD")                              // Tách dấu tiếng Việt
+  .replace(/[\u0300-\u036f]/g, "")              // Xóa dấu
+  .replace(/đ/g, "d").replace(/Đ/g, "d")       // Xử lý chữ đ
+  .replace(/[^a-z0-9\s-]/g, "")                // Chỉ giữ a-z, số, khoảng trắng, gạch ngang
+  .trim()
+  .replace(/\s+/g, "-")                         // Thay khoảng trắng bằng gạch ngang
+  .replace(/-+/g, "-");                         // Xóa gạch ngang thừa
+
+console.log(slugify("Hướng Dẫn Học JavaScript Từ A đến Z!"));
+// "huong-dan-hoc-javascript-tu-a-den-z"
+
+console.log(slugify("  Mẹo CSS  Nâng Cao -- Phần 1  "));
+// "meo-css-nang-cao-phan-1"`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Template Engine nhỏ — Thay thế biến trong chuỗi",
+        code: `// 📌 DÙNG KHI: Email template, SMS template, thông báo động
+// ─────────────────────────────────────────
+const interpolate = (template, data) =>
+  template.replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] ?? \`{{$\{key}}}\`);
+
+// Dùng
+const emailTemplate = \`
+Xin chào {{name}},
+Đơn hàng #{{orderId}} của bạn đã được xác nhận.
+Tổng tiền: {{amount}}đ
+Giao hàng đến: {{address}}
+\`;
+
+const result = interpolate(emailTemplate, {
+  name: "Nguyen Van An",
+  orderId: "DH2024001",
+  amount: "1.500.000",
+  address: "123 Nguyen Hue, Q1, HCM",
+});
+console.log(result);`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "④ Mask — Ẩn thông tin nhạy cảm",
+        code: `// 📌 DÙNG KHI: Hiển thị số thẻ, CCCD, SĐT đã che
+// ─────────────────────────────────────────
+const mask = (str, visibleStart = 0, visibleEnd = 4, char = "*") => {
+  if (str.length <= visibleStart + visibleEnd) return str;
+  const start = str.slice(0, visibleStart);
+  const end = str.slice(-visibleEnd);
+  const middle = char.repeat(str.length - visibleStart - visibleEnd);
+  return \`\${start}\${middle}\${end}\`;
+};
+
+console.log(mask("4111111111111234", 0, 4)); // "************1234"
+console.log(mask("0909123456", 3, 3));       // "0909***456" — số điện thoại
+console.log(mask("an.nguyen@email.com", 2, 8)); // "an**********ail.com"
+
+// Mask CCCD
+const maskId = (id) => id.replace(/(\d{3})\d+(\d{3})/, "$1****$2");
+console.log(maskId("012345678901")); // "012****901"`,
+      },
+    ],
+  },
+
+  "toolkit-async": {
+    id: "toolkit-async",
+    title: "⏳ Async Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "blue" },
+    content: [
+      {
+        type: "concept",
+        text: "Các pattern **xử lý bất đồng bộ** production-grade. Từ retry logic, timeout, đến debounce/throttle — những thứ không thể thiếu trong mọi dự án.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Retry — Tự động thử lại khi API thất bại",
+        code: `// 📌 DÙNG KHI: API call có thể flaky, network lỗi tạm thời
+// ─────────────────────────────────────────
+const retry = async (fn, { times = 3, delay = 1000, backoff = 2 } = {}) => {
+  let lastError;
+  for (let attempt = 0; attempt < times; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt < times - 1) {
+        const wait = delay * Math.pow(backoff, attempt); // Exponential backoff
+        console.warn(\`Attempt \${attempt + 1} failed. Retrying in \${wait}ms...\`);
+        await new Promise(r => setTimeout(r, wait));
+      }
+    }
+  }
+  throw new Error(\`Failed after \${times} attempts: \${lastError.message}\`);
+};
+
+// Sử dụng
+const data = await retry(
+  () => fetch("/api/products").then(r => r.json()),
+  { times: 3, delay: 500, backoff: 2 }
+);
+// Thử lần 1 → thất bại → đợi 500ms
+// Thử lần 2 → thất bại → đợi 1000ms
+// Thử lần 3 → thành công ✅`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Timeout Wrapper — Hủy nếu quá lâu",
+        code: `// 📌 DÙNG KHI: API không được phép chờ quá X giây, UX không treo
+// ─────────────────────────────────────────
+const withTimeout = (promise, ms, message = \`Timeout after \${ms}ms\`) => {
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error(message)), ms)
+  );
+  return Promise.race([promise, timeout]);
+};
+
+// Sử dụng
+try {
+  const data = await withTimeout(
+    fetch("/api/slow-endpoint").then(r => r.json()),
+    5000, // Hủy sau 5 giây
+    "API không phản hồi, vui lòng thử lại!"
+  );
+} catch (err) {
+  console.error(err.message); // "API không phản hồi, vui lòng thử lại!"
+}`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Debounce & Throttle — Tối ưu performance",
+        code: `// 📌 DÙNG KHI: Search box (debounce), scroll handler (throttle), resize (debounce)
+// ─────────────────────────────────────────
+
+// DEBOUNCE — Chờ người dùng dừng gõ rồi mới gọi
+// Hành động xảy ra SAU khi ngừng kích hoạt một khoảng thời gian
+const debounce = (fn, delay) => {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+};
+
+// THROTTLE — Giới hạn số lần gọi trong một khoảng thời gian
+// Hành động xảy ra NGAY, sau đó khóa X ms
+const throttle = (fn, limit) => {
+  let lastRun = 0;
+  return (...args) => {
+    const now = Date.now();
+    if (now - lastRun >= limit) {
+      lastRun = now;
+      fn(...args);
+    }
+  };
+};
+
+// ── Sử dụng thực tế ──
+
+// Search box — debounce 400ms (chỉ gọi API sau khi ngừng gõ 400ms)
+const searchInput = document.getElementById("search");
+const handleSearch = debounce(async (query) => {
+  if (!query.trim()) return;
+  const results = await fetch(\`/api/search?q=\${query}\`).then(r => r.json());
+  renderResults(results);
+}, 400);
+searchInput.addEventListener("input", e => handleSearch(e.target.value));
+
+// Scroll handler — throttle 100ms (tối đa 10 lần/giây)
+const handleScroll = throttle(() => {
+  const scrollY = window.scrollY;
+  if (scrollY > 200) showBackToTopButton();
+  else hideBackToTopButton();
+}, 100);
+window.addEventListener("scroll", handleScroll);`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "④ Promise.all / allSettled — Gọi API song song",
+        code: `// 📌 DÙNG KHI: Cần nhiều dữ liệu cùng lúc, tăng tốc trang dashboard
+// ─────────────────────────────────────────
+
+// Promise.all — tất cả PHẢI thành công, 1 lỗi → dừng hết
+async function loadDashboard(userId) {
+  const [user, orders, notifications] = await Promise.all([
+    fetch(\`/api/users/\${userId}\`).then(r => r.json()),
+    fetch(\`/api/orders?userId=\${userId}\`).then(r => r.json()),
+    fetch(\`/api/notifications?userId=\${userId}\`).then(r => r.json()),
+  ]);
+  // 3 API gọi song song → nhanh hơn gọi tuần tự 3x!
+  return { user, orders, notifications };
+}
+
+// Promise.allSettled — lấy tất cả kết quả, kể cả khi có lỗi
+async function loadWidgets() {
+  const results = await Promise.allSettled([
+    fetch("/api/revenue").then(r => r.json()),
+    fetch("/api/users/count").then(r => r.json()),
+    fetch("/api/broken-endpoint").then(r => r.json()), // Lỗi
+  ]);
+
+  results.forEach((result, i) => {
+    if (result.status === "fulfilled") {
+      console.log(\`Widget \${i}: \`, result.value);
+    } else {
+      console.warn(\`Widget \${i} lỗi: \`, result.reason.message);
+    }
+  });
+}`,
+      },
+    ],
+  },
+
+  "toolkit-error": {
+    id: "toolkit-error",
+    title: "🛡️ Error Handling Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "red" },
+    content: [
+      {
+        type: "concept",
+        text: "**Xử lý lỗi** chuyên nghiệp là yếu tố phân biệt code nghiệp dư và code production. Các pattern dưới đây giúp code của bạn không bao giờ crash silently.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Custom Error Classes — Phân loại lỗi rõ ràng",
+        code: `// 📌 DÙNG KHI: Cần phân biệt loại lỗi để xử lý khác nhau
+// ─────────────────────────────────────────
+class AppError extends Error {
+  constructor(message, { code = "UNKNOWN_ERROR", statusCode = 500, data = null } = {}) {
+    super(message);
+    this.name = this.constructor.name;
+    this.code = code;
+    this.statusCode = statusCode;
+    this.data = data;
+    this.timestamp = new Date().toISOString();
+  }
+}
+
+class ValidationError extends AppError {
+  constructor(message, fields = {}) {
+    super(message, { code: "VALIDATION_ERROR", statusCode: 400, data: fields });
+  }
+}
+
+class NotFoundError extends AppError {
+  constructor(resource, id) {
+    super(\`\${resource} #\${id} không tồn tại!\`, { code: "NOT_FOUND", statusCode: 404 });
+  }
+}
+
+class AuthError extends AppError {
+  constructor(message = "Bạn không có quyền truy cập!") {
+    super(message, { code: "UNAUTHORIZED", statusCode: 401 });
+  }
+}
+
+// ── Sử dụng ──
+function findUser(id) {
+  const user = db.get(id);
+  if (!user) throw new NotFoundError("User", id);
+  return user;
+}
+
+try {
+  const user = findUser(999);
+} catch (err) {
+  if (err instanceof NotFoundError) {
+    console.log(\`404: \${err.message}\`);
+  } else if (err instanceof AuthError) {
+    redirectToLogin();
+  } else {
+    console.error("Lỗi không xác định:", err);
+  }
+}`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Result Pattern — Không throw, trả về {ok, data, error}",
+        code: `// 📌 DÙNG KHI: Muốn xử lý lỗi không dùng try/catch, functional style
+// Lấy cảm hứng từ Rust Result<T, E>
+// ─────────────────────────────────────────
+const Result = {
+  ok: (data) => ({ success: true, data, error: null }),
+  err: (error, code) => ({ success: false, data: null, error, code }),
+};
+
+// Bọc async function để không bao giờ throw
+const tryCatch = async (fn, ...args) => {
+  try {
+    const data = await fn(...args);
+    return Result.ok(data);
+  } catch (err) {
+    return Result.err(err.message, err.code);
+  }
+};
+
+// ── Sử dụng — không cần try/catch ──
+async function loadUserProfile(userId) {
+  const result = await tryCatch(
+    () => fetch(\`/api/users/\${userId}\`).then(r => {
+      if (!r.ok) throw Object.assign(new Error("Not found"), { code: 404 });
+      return r.json();
+    })
+  );
+
+  if (!result.success) {
+    console.error(result.error); // "Not found"
+    return null;
+  }
+
+  return result.data; // User object
+}`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Global Error Handler — Bắt lỗi toàn cục",
+        code: `// 📌 DÙNG KHI: Không để lỗi crash trang mà không báo cáo
+// ─────────────────────────────────────────
+
+// Bắt lỗi JS chưa được xử lý
+window.addEventListener("error", (event) => {
+  const { message, filename, lineno, colno, error } = event;
+  console.error("Uncaught Error:", message);
+  reportToServer({ type: "error", message, filename, lineno, colno, stack: error?.stack });
+});
+
+// Bắt Promise bị reject mà không có .catch()
+window.addEventListener("unhandledrejection", (event) => {
+  console.error("Unhandled Promise Rejection:", event.reason);
+  reportToServer({ type: "promise", reason: event.reason?.message });
+  event.preventDefault(); // Ngăn log mặc định của browser
+});
+
+// Hàm gửi lỗi về server (Sentry-like)
+async function reportToServer(errorInfo) {
+  try {
+    await fetch("/api/errors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...errorInfo,
+        url: location.href,
+        userAgent: navigator.userAgent,
+        timestamp: new Date().toISOString(),
+      }),
+    });
+  } catch {} // Không để lỗi report lại gây vòng lặp
+}`,
+      },
+    ],
+  },
+
+  "toolkit-functional": {
+    id: "toolkit-functional",
+    title: "🔧 Functional Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "purple" },
+    content: [
+      {
+        type: "concept",
+        text: "**Lập trình hàm (Functional Programming)** trong JS giúp code ngắn gọn, dễ test, không có side effects. Các utility dưới đây là nền tảng của nhiều thư viện lớn (Lodash, Ramda, RxJS).",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Pipe & Compose — Kết hợp nhiều hàm thành pipeline",
+        code: `// 📌 DÙNG KHI: Transform data qua nhiều bước, middleware, data pipeline
+// ─────────────────────────────────────────
+
+// pipe — thực hiện từ TRÁI sang PHẢI (natural reading order)
+const pipe = (...fns) => (value) => fns.reduce((acc, fn) => fn(acc), value);
+
+// compose — thực hiện từ PHẢI sang TRÁI (math notation)
+const compose = (...fns) => (value) => fns.reduceRight((acc, fn) => fn(acc), value);
+
+// ── Ví dụ: xử lý dữ liệu người dùng từ API ──
+const trim        = str => str.trim();
+const toLowerCase = str => str.toLowerCase();
+const capitalize  = str => str.charAt(0).toUpperCase() + str.slice(1);
+const removeSpaces = str => str.replace(/\s+/g, "_");
+
+const formatUsername = pipe(trim, toLowerCase, removeSpaces);
+console.log(formatUsername("  Nguyen Van AN  ")); // "nguyen_van_an"
+
+const formatTitle = pipe(trim, capitalize);
+console.log(formatTitle("  hello world  ")); // "Hello world"
+
+// ── Pipeline xử lý sản phẩm ──
+const processProducts = pipe(
+  products => products.filter(p => p.inStock),         // Lọc còn hàng
+  products => products.map(p => ({ ...p, tax: p.price * 0.1 })), // Tính thuế
+  products => products.sort((a, b) => a.price - b.price),        // Sắp xếp giá
+);`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Memoize — Cache kết quả tính toán nặng",
+        code: `// 📌 DÙNG KHI: Hàm tính toán nặng gọi nhiều lần với cùng input (fibonacci, search filter)
+// ─────────────────────────────────────────
+const memoize = (fn, keyFn = (...args) => JSON.stringify(args)) => {
+  const cache = new Map();
+  return (...args) => {
+    const key = keyFn(...args);
+    if (cache.has(key)) {
+      console.log(\`[Cache HIT] key: \${key}\`);
+      return cache.get(key);
+    }
+    const result = fn(...args);
+    cache.set(key, result);
+    console.log(\`[Cache MISS] key: \${key}, result cached\`);
+    return result;
+  };
+};
+
+// ── Ví dụ: Fibonacci nặng ──
+const fibonacci = memoize((n) => {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+});
+console.log(fibonacci(40)); // Nhanh do cache!
+
+// ── Ví dụ thực tế: Cache kết quả filter/search ──
+const filterProducts = memoize(
+  (products, category, minPrice) =>
+    products.filter(p => p.category === category && p.price >= minPrice),
+  (products, category, minPrice) => \`\${category}-\${minPrice}\` // Custom key
+);`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Curry — Hàm với tham số từng bước",
+        code: `// 📌 DÙNG KHI: Tạo hàm chuyên dụng từ hàm tổng quát, partial application
+// ─────────────────────────────────────────
+const curry = (fn) => {
+  const arity = fn.length;
+  return function curried(...args) {
+    if (args.length >= arity) {
+      return fn(...args);
+    }
+    return (...moreArgs) => curried(...args, ...moreArgs);
+  };
+};
+
+// ── Ví dụ ──
+const add = curry((a, b, c) => a + b + c);
+const add5 = add(5);         // Hàm chuyên dụng "cộng 5"
+const add5and3 = add(5)(3);  // Hàm chuyên dụng "cộng 5 rồi cộng 3"
+
+console.log(add(1)(2)(3));  // 6
+console.log(add5(2)(3));    // 10
+console.log(add5and3(7));   // 15
+
+// ── Ứng dụng thực tế: Filter factory ──
+const filter = curry((predicate, arr) => arr.filter(predicate));
+
+const filterInStock   = filter(p => p.inStock);
+const filterExpensive = filter(p => p.price > 1_000_000);
+
+const products = [...]; // Mảng sản phẩm
+console.log(filterInStock(products));   // Sản phẩm còn hàng
+console.log(filterExpensive(products)); // Sản phẩm > 1 triệu`,
+      },
+    ],
+  },
+
+  "toolkit-oop": {
+    id: "toolkit-oop",
+    title: "🏗️ OOP Design Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "purple" },
+    content: [
+      {
+        type: "concept",
+        text: "Bộ **Design Patterns OOP** copy-paste sẵn dùng. Đây là những pattern phổ biến nhất trong các dự án Frontend/Backend thực tế, được đúc kết từ kinh nghiệm của hàng ngàn kỹ sư.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Command Pattern — Undo/Redo, Action Queue",
+        code: `// 📌 DÙNG KHI: Cần undo/redo (text editor, canvas), queue actions, macro
+// ─────────────────────────────────────────
+class CommandManager {
+  #history = [];
+  #redoStack = [];
+
+  execute(command) {
+    command.execute();
+    this.#history.push(command);
+    this.#redoStack = []; // Xóa redo stack khi có action mới
+  }
+
+  undo() {
+    const command = this.#history.pop();
+    if (!command) return console.log("Không còn gì để undo!");
+    command.undo();
+    this.#redoStack.push(command);
+  }
+
+  redo() {
+    const command = this.#redoStack.pop();
+    if (!command) return console.log("Không còn gì để redo!");
+    command.execute();
+    this.#history.push(command);
+  }
+}
+
+// ── Command cụ thể ──
+class AddItemCommand {
+  constructor(list, item) {
+    this.list = list;
+    this.item = item;
+  }
+  execute() { this.list.push(this.item); }
+  undo() { this.list.splice(this.list.indexOf(this.item), 1); }
+}
+
+const todoList = [];
+const manager = new CommandManager();
+
+manager.execute(new AddItemCommand(todoList, "Học JavaScript"));
+manager.execute(new AddItemCommand(todoList, "Làm bài tập"));
+console.log(todoList); // ["Học JavaScript", "Làm bài tập"]
+
+manager.undo();
+console.log(todoList); // ["Học JavaScript"]
+
+manager.redo();
+console.log(todoList); // ["Học JavaScript", "Làm bài tập"]`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Decorator Pattern — Thêm tính năng không sửa code gốc",
+        code: `// 📌 DÙNG KHI: Thêm logging, caching, auth check vào method có sẵn
+// ─────────────────────────────────────────
+
+// Decorator function — bọc method
+function withLogging(fn, name = fn.name) {
+  return async function(...args) {
+    console.log(\`[LOG] \${name} called with:\`, args);
+    const start = Date.now();
+    try {
+      const result = await fn.apply(this, args);
+      console.log(\`[LOG] \${name} done in \${Date.now() - start}ms:\`, result);
+      return result;
+    } catch (err) {
+      console.error(\`[LOG] \${name} ERROR:\`, err.message);
+      throw err;
+    }
+  };
+}
+
+function withCache(fn, ttl = 60000) {
+  const cache = new Map();
+  return async function(...args) {
+    const key = JSON.stringify(args);
+    const cached = cache.get(key);
+    if (cached && Date.now() - cached.time < ttl) return cached.data;
+    const data = await fn.apply(this, args);
+    cache.set(key, { data, time: Date.now() });
+    return data;
+  };
+}
+
+// ── Áp dụng decorators ──
+class ProductService {
+  async getProduct(id) {
+    return fetch(\`/api/products/\${id}\`).then(r => r.json());
+  }
+}
+
+const svc = new ProductService();
+svc.getProduct = withCache(withLogging(svc.getProduct), 30000);
+
+await svc.getProduct(1); // [LOG] called → [LOG] done → cache miss
+await svc.getProduct(1); // Trả từ cache ngay lập tức!`,
+      },
+    ],
+  },
+
+  "toolkit-dom": {
+    id: "toolkit-dom",
+    title: "🖥️ DOM Patterns",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "orange" },
+    content: [
+      {
+        type: "concept",
+        text: "Các **DOM snippet** copy-paste cho những tác vụ UI phổ biến nhất: Toast notification, Modal, Form validation, Infinite scroll — không cần thư viện.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Toast Notification — Thông báo tự biến mất",
+        code: `// 📌 DÙNG KHI: Thông báo thành công/lỗi sau action (save, delete, submit)
+// ─────────────────────────────────────────
+class Toast {
+  static #container = null;
+
+  static #getContainer() {
+    if (!this.#container) {
+      this.#container = document.createElement("div");
+      this.#container.style.cssText = \`
+        position: fixed; top: 1rem; right: 1rem;
+        display: flex; flex-direction: column; gap: 0.5rem;
+        z-index: 9999; pointer-events: none;
+      \`;
+      document.body.appendChild(this.#container);
+    }
+    return this.#container;
+  }
+
+  static show(message, { type = "info", duration = 3000 } = {}) {
+    const colors = { success: "#22c55e", error: "#ef4444", warning: "#f59e0b", info: "#3b82f6" };
+    const icons  = { success: "✅", error: "❌", warning: "⚠️", info: "ℹ️" };
+
+    const toast = document.createElement("div");
+    toast.style.cssText = \`
+      background: \${colors[type]}; color: white; padding: 0.75rem 1rem;
+      border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      pointer-events: auto; opacity: 0; transform: translateX(100%);
+      transition: all 0.3s ease; max-width: 320px; font-size: 0.9rem;
+    \`;
+    toast.textContent = \`\${icons[type]} \${message}\`;
+
+    this.#getContainer().appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.style.opacity = "1";
+      toast.style.transform = "translateX(0)";
+    });
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(100%)";
+      setTimeout(() => toast.remove(), 300);
+    }, duration);
+  }
+
+  static success(msg, opts) { this.show(msg, { ...opts, type: "success" }); }
+  static error(msg, opts)   { this.show(msg, { ...opts, type: "error" });   }
+  static warning(msg, opts) { this.show(msg, { ...opts, type: "warning" }); }
+}
+
+// ── Sử dụng ──
+Toast.success("Lưu thành công!");
+Toast.error("Xóa thất bại, vui lòng thử lại.", { duration: 5000 });
+Toast.warning("Phiên đăng nhập sắp hết hạn.");`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Form Validation — Kiểm tra form trước submit",
+        code: `// 📌 DÙNG KHI: Validate form đăng ký, checkout, contact
+// ─────────────────────────────────────────
+class FormValidator {
+  #rules = new Map();
+  #errors = new Map();
+
+  addRule(fieldName, validators) {
+    this.#rules.set(fieldName, validators);
+    return this;
+  }
+
+  validate(formData) {
+    this.#errors.clear();
+    for (const [field, validators] of this.#rules) {
+      const value = formData[field] ?? "";
+      for (const { test, message } of validators) {
+        if (!test(value)) {
+          this.#errors.set(field, message);
+          break;
+        }
+      }
+    }
+    return { valid: this.#errors.size === 0, errors: Object.fromEntries(this.#errors) };
+  }
+}
+
+// ── Setup validator ──
+const registerValidator = new FormValidator()
+  .addRule("name", [
+    { test: v => v.trim().length >= 2, message: "Tên phải có ít nhất 2 ký tự" },
+    { test: v => v.trim().length <= 50, message: "Tên không được quá 50 ký tự" },
+  ])
+  .addRule("email", [
+    { test: v => v.includes("@"), message: "Email không hợp lệ" },
+  ])
+  .addRule("password", [
+    { test: v => v.length >= 8, message: "Mật khẩu phải có ít nhất 8 ký tự" },
+    { test: v => /[A-Z]/.test(v), message: "Cần ít nhất 1 chữ hoa" },
+    { test: v => /\d/.test(v), message: "Cần ít nhất 1 chữ số" },
+  ]);
+
+// ── Sử dụng ──
+const { valid, errors } = registerValidator.validate({
+  name: "An",
+  email: "not-an-email",
+  password: "weak",
+});
+if (!valid) console.log(errors);
+// { email: "Email không hợp lệ", password: "Mật khẩu phải có ít nhất 8 ký tự" }`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Infinite Scroll — Load thêm khi cuộn xuống đáy",
+        code: `// 📌 DÙNG KHI: Danh sách sản phẩm, feed, comment threads
+// ─────────────────────────────────────────
+class InfiniteScroll {
+  #page = 1;
+  #loading = false;
+  #finished = false;
+  #observer;
+
+  constructor({ fetchFn, container, sentinel, threshold = 0.1 }) {
+    this.fetchFn = fetchFn;
+    this.container = container;
+
+    this.#observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) this.#loadMore(); },
+      { threshold }
+    );
+    this.#observer.observe(sentinel);
+    this.#loadMore(); // Load trang đầu tiên
+  }
+
+  async #loadMore() {
+    if (this.#loading || this.#finished) return;
+    this.#loading = true;
+
+    try {
+      const { data, hasMore } = await this.fetchFn(this.#page);
+      this.#render(data);
+      this.#page++;
+      if (!hasMore) {
+        this.#finished = true;
+        this.#observer.disconnect();
+      }
+    } finally {
+      this.#loading = false;
+    }
+  }
+
+  #render(items) {
+    items.forEach(item => {
+      const el = document.createElement("div");
+      el.className = "product-card";
+      el.textContent = item.name;
+      this.container.appendChild(el);
+    });
+  }
+}
+
+// ── Sử dụng ──
+new InfiniteScroll({
+  container: document.getElementById("product-list"),
+  sentinel: document.getElementById("scroll-sentinel"), // div rỗng ở cuối list
+  fetchFn: async (page) => {
+    const res = await fetch(\`/api/products?page=\${page}&limit=12\`);
+    const json = await res.json();
+    return { data: json.products, hasMore: json.hasMore };
+  },
+});`,
+      },
+    ],
+  },
+
+  "toolkit-utility": {
+    id: "toolkit-utility",
+    title: "🛠️ Utility Functions",
+    category: "JS Toolkit",
+    badge: { text: "Copy & Paste", color: "green" },
+    content: [
+      {
+        type: "concept",
+        text: "Bộ **hàm tiện ích** nhỏ gọn, zero-dependency, copy-paste ngay. Đây là những hàm thường xuyên phải viết lại trong mọi dự án — tập trung một chỗ để dùng mãi.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "① Format — Tiền tệ, Ngày giờ, Số",
+        code: `// 📌 DÙNG KHI: Hiển thị dữ liệu ra UI
+// ─────────────────────────────────────────
+const Format = {
+  // Tiền tệ Việt Nam
+  currency: (amount, currency = "VND") =>
+    new Intl.NumberFormat("vi-VN", { style: "currency", currency }).format(amount),
+
+  // Định dạng số có dấu phân cách
+  number: (num, decimals = 0) =>
+    new Intl.NumberFormat("vi-VN", { minimumFractionDigits: decimals }).format(num),
+
+  // Định dạng ngày giờ
+  date: (date, style = "full") => {
+    const d = new Date(date);
+    const styles = {
+      full: new Intl.DateTimeFormat("vi-VN", { dateStyle: "full" }).format(d),
+      short: \`\${d.getDate().toString().padStart(2,"0")}/\${(d.getMonth()+1).toString().padStart(2,"0")}/\${d.getFullYear()}\`,
+      time: d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+      datetime: new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(d),
+    };
+    return styles[style] ?? styles.full;
+  },
+
+  // Relative time ("3 ngày trước")
+  relativeTime: (date) => {
+    const diff = Date.now() - new Date(date);
+    const rtf = new Intl.RelativeTimeFormat("vi", { numeric: "auto" });
+    const units = [["year",31536000],["month",2592000],["week",604800],["day",86400],["hour",3600],["minute",60],["second",1]];
+    const secs = Math.round(diff / 1000);
+    for (const [unit, sec] of units) {
+      if (Math.abs(secs) >= sec || unit === "second") {
+        return rtf.format(-Math.round(secs / sec), unit);
+      }
+    }
+  },
+
+  // Rút gọn văn bản
+  truncate: (str, maxLength = 100, suffix = "...") =>
+    str.length > maxLength ? str.slice(0, maxLength - suffix.length).trim() + suffix : str,
+
+  // File size
+  fileSize: (bytes) => {
+    const units = ["B", "KB", "MB", "GB"];
+    let i = 0;
+    while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+    return \`\${bytes.toFixed(i === 0 ? 0 : 1)} \${units[i]}\`;
+  },
+};
+
+// ── Sử dụng ──
+console.log(Format.currency(1_500_000));     // "1.500.000 ₫"
+console.log(Format.number(1234567.89, 2));   // "1.234.567,89"
+console.log(Format.date(new Date(), "short")); // "02/07/2024"
+console.log(Format.relativeTime(new Date(Date.now() - 86400000))); // "hôm qua"
+console.log(Format.truncate("Đây là đoạn văn dài...", 20)); // "Đây là đoạn văn..."
+console.log(Format.fileSize(1_536_000)); // "1.5 MB"`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "② Generate — ID, Random, UUID",
+        code: `// 📌 DÙNG KHI: Tạo ID cho object tạm, key cho list item, test data
+// ─────────────────────────────────────────
+const Generate = {
+  // UUID v4 đơn giản
+  uuid: () => crypto.randomUUID?.() ??
+    "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === "x" ? r : r & 0x3 | 0x8).toString(16);
+    }),
+
+  // ID ngắn (8 ký tự)
+  shortId: () => Math.random().toString(36).slice(2, 10),
+
+  // Số ngẫu nhiên trong khoảng
+  randomInt: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
+
+  // Chọn ngẫu nhiên từ mảng
+  pick: (arr) => arr[Math.floor(Math.random() * arr.length)],
+
+  // Trộn mảng (Fisher-Yates Shuffle)
+  shuffle: (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+};
+
+console.log(Generate.uuid());           // "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+console.log(Generate.shortId());        // "a3k9mz2q"
+console.log(Generate.randomInt(1, 100)); // 42
+console.log(Generate.pick(["A","B","C"])); // "B"
+console.log(Generate.shuffle([1,2,3,4,5])); // [3,1,5,2,4]`,
+      },
+      {
+        type: "code",
+        language: "javascript",
+        label: "③ Compare & Sort — Sắp xếp thông minh",
+        code: `// 📌 DÙNG KHI: Sort danh sách theo nhiều tiêu chí, so sánh version
+// ─────────────────────────────────────────
+
+// Sort theo nhiều fields
+const sortBy = (...fields) => (a, b) => {
+  for (const field of fields) {
+    const desc = field.startsWith("-");
+    const key = desc ? field.slice(1) : field;
+    const valA = a[key], valB = b[key];
+
+    if (valA === valB) continue;
+    if (valA == null) return 1;
+    if (valB == null) return -1;
+
+    const cmp = valA < valB ? -1 : 1;
+    return desc ? -cmp : cmp;
+  }
+  return 0;
+};
+
+const products = [
+  { name: "B", price: 200, rating: 4.5 },
+  { name: "A", price: 150, rating: 4.8 },
+  { name: "C", price: 150, rating: 4.2 },
+];
+
+// Sort theo price tăng dần, rồi rating giảm dần
+const sorted = [...products].sort(sortBy("price", "-rating"));
+// [{ name:"A", price:150, rating:4.8 }, { name:"C", price:150, rating:4.2 }, { name:"B"...}]
+
+// Deep Equal — So sánh sâu 2 giá trị
+const deepEqual = (a, b) => {
+  if (a === b) return true;
+  if (typeof a !== typeof b) return false;
+  if (typeof a !== "object" || a === null) return false;
+  const keysA = Object.keys(a), keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every(k => deepEqual(a[k], b[k]));
+};
+
+console.log(deepEqual({ a: 1, b: [2, 3] }, { a: 1, b: [2, 3] })); // true
+console.log(deepEqual({ a: 1 }, { a: 2 })); // false`,
+      },
+    ],
+  },
+};
+
