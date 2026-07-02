@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply scroll-smooth;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-gray-100 dark:bg-gray-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400 dark:bg-gray-500;
+  }
+}
+
+@layer components {
+  .sidebar-item {
+    @apply flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer select-none;
+  }
+
+  .sidebar-item-active {
+    @apply bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 border-l-2 border-brand-500;
+  }
+
+  .sidebar-item-inactive {
+    @apply text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100;
+  }
+
+  .category-header {
+    @apply flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150 cursor-pointer select-none;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .section-card {
+    @apply border border-gray-200 dark:border-gray-700 rounded-xl p-6 mb-6 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-shadow duration-200;
+  }
+
+  .method-tag {
+    @apply inline-block bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 px-2 py-0.5 rounded font-mono text-sm font-medium;
+  }
+
+  .note-box {
+    @apply border-l-4 border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 px-4 py-3 rounded-r-lg text-sm;
+  }
+
+  .tip-box {
+    @apply border-l-4 border-brand-400 bg-brand-50 dark:bg-brand-900/20 px-4 py-3 rounded-r-lg text-sm;
+  }
+
+  .warning-box {
+    @apply border-l-4 border-red-400 bg-red-50 dark:bg-red-900/20 px-4 py-3 rounded-r-lg text-sm;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-600 to-blue-500 bg-clip-text text-transparent;
+  }
+
+  .sidebar-shadow {
+    box-shadow: 1px 0 0 0 theme('colors.gray.200');
+  }
+
+  .dark .sidebar-shadow {
+    box-shadow: 1px 0 0 0 theme('colors.gray.700');
+  }
+}
