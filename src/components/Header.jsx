@@ -4,7 +4,7 @@ export default function Header({
   darkMode,
   onToggleDark,
   breadcrumb,
-  onMobileMenuOpen,
+  onToggleSidebar,
   onBackToHome,
   onToggleSandbox
 }) {
@@ -13,10 +13,10 @@ export default function Header({
       <div className="flex items-center justify-between px-4 md:px-6 h-14">
         {/* Left: Mobile menu + Breadcrumb */}
         <div className="flex items-center gap-3 min-w-0">
-          {/* Mobile hamburger */}
+          {/* Sidebar Toggle (Mobile + Desktop) */}
           <button
-            onClick={onMobileMenuOpen}
-            className="lg:hidden p-1.5 rounded-md hover:bg-surface-200/50 dark:hover:bg-surface-800/60 text-surface-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            onClick={onToggleSidebar}
+            className="p-1.5 rounded-md hover:bg-surface-200/50 dark:hover:bg-surface-800/60 text-surface-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <Menu size={20} />
           </button>

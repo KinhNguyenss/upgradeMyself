@@ -44,7 +44,7 @@ const CodeBlock = memo(({ code, language = "javascript", label }) => {
           <button
             onClick={handleCopy}
             title="Copy code"
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+            className={`flex items-center justify-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1 rounded-md text-[12px] sm:text-[11px] font-semibold tracking-wide transition-all duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 min-w-[75px] ${
               copied
                 ? "bg-emerald-600/20 text-emerald-400 border border-emerald-600/30"
                 : "bg-surface-800 text-surface-300 hover:bg-surface-700 hover:text-surface-100 border border-surface-700"

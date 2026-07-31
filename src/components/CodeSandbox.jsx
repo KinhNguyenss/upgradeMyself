@@ -1,133 +1,134 @@
-import { useState, useRef, useEffect } from "react";
-import Editor from "@monaco-editor/react";
-import { Play, Terminal, X, Code, MonitorPlay, Maximize2, Minimize2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Terminal, X, Maximize2, Minimize2, Settings2, LayoutTemplate } from "lucide-react";
+import {
+  SandpackProvider,
+  SandpackLayout,
+  SandpackCodeEditor,
+  SandpackPreview,
+  SandpackConsole,
+} from "@codesandbox/sandpack-react";
+import { SandpackFileExplorer } from "sandpack-file-explorer";
 
 export default function CodeSandbox({ isOpen, onClose }) {
-  const [language, setLanguage] = useState("javascript"); // "javascript" or "html"
-  const [code, setCode] = useState("// Viết mã JavaScript của bạn ở đây...\nconsole.log('Hello, Upgrade Myself!');");
-  const [output, setOutput] = useState([]);
-  const [htmlPreview, setHtmlPreview] = useState("");
+  const [template, setTemplate] = useState("vanilla"); // "vanilla", "react", "static"
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showConsole, setShowConsole] = useState(true);
+  const [showExplorer, setShowExplorer] = useState(true);
 
-  const editorRef = useRef(null);
+  // Dragging logic
+  const [width, setWidth] = useState(900);
+  const [isDragging, setIsDragging] = useState(false);
 
-  // Auto-change default code when switching languages
   useEffect(() => {
-    if (language === "javascript" && code.includes("<html>")) {
-      setCode("// Viết mã JavaScript của bạn ở đây...\nconsole.log('Hello, Upgrade Myself!');");
-    } else if (language === "html" && !code.includes("<html>")) {
-      setCode(`<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { font-family: sans-serif; padding: 1rem; color: #333; }
-    .btn { background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <h1>Xin chào!</h1>
-  <button class="btn" onclick="alert('Đã click!')">Bấm vào đây</button>
-</body>
-</html>`);
-    }
-  }, [language, code]);
+    if (!isDragging) return;
 
-  function handleEditorDidMount(editor, monaco) {
-    editorRef.current = editor;
-  }
-
-  const runCode = () => {
-    if (language === "javascript") {
-      setOutput([]);
-      const logs = [];
-      
-      // Override console to capture logs
-      const originalLog = console.log;
-      const originalError = console.error;
-      const originalWarn = console.warn;
-
-      const captureLog = (type, ...args) => {
-        const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-        logs.push({ type, msg });
-        setOutput([...logs]); // React state update
-      };
-
-      console.log = (...args) => captureLog("log", ...args);
-      console.error = (...args) => captureLog("error", ...args);
-      console.warn = (...args) => captureLog("warn", ...args);
-
-      try {
-        // Execute the code
-        // eslint-disable-next-line no-new-func
-        const fn = new Function(code);
-        fn();
-        if (logs.length === 0) {
-          logs.push({ type: "info", msg: "Execution finished with no output." });
-        }
-      } catch (err) {
-        logs.push({ type: "error", msg: err.toString() });
-      } finally {
-        setOutput([...logs]);
-        // Restore console
-        console.log = originalLog;
-        console.error = originalError;
-        console.warn = originalWarn;
+    const handlePointerMove = (e) => {
+      const newWidth = window.innerWidth - e.clientX;
+      if (newWidth > 400 && newWidth < window.innerWidth - 100) {
+        setWidth(newWidth);
       }
-    } else if (language === "html") {
-      setHtmlPreview(code);
-    }
-  };
+    };
+
+    const handlePointerUp = () => setIsDragging(false);
+
+    document.addEventListener("pointermove", handlePointerMove);
+    document.addEventListener("pointerup", handlePointerUp);
+
+    return () => {
+      document.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, [isDragging]);
+
+  // File Explorer Dragging logic
+  const [explorerWidth, setExplorerWidth] = useState(220);
+  const [isDraggingExplorer, setIsDraggingExplorer] = useState(false);
+
+  useEffect(() => {
+    if (!isDraggingExplorer) return;
+    const handlePointerMove = (e) => {
+      setExplorerWidth(prev => Math.min(Math.max(prev + e.movementX, 150), 500));
+    };
+    const handlePointerUp = () => setIsDraggingExplorer(false);
+    document.addEventListener("pointermove", handlePointerMove);
+    document.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      document.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, [isDraggingExplorer]);
 
   if (!isOpen) return null;
 
+  const isMobile = window.innerWidth < 768;
+  const currentWidth = isFullscreen || isMobile ? "100%" : `${width}px`;
+
   return (
-    <div 
-      className={`fixed top-0 right-0 z-50 h-screen bg-surface-950 shadow-2xl flex flex-col transition-all duration-300 ${
-        isFullscreen ? "w-full" : "w-full md:w-[600px] lg:w-[800px] border-l border-surface-800"
-      }`}
+    <div
+      style={{ width: currentWidth }}
+      className={`fixed top-0 right-0 z-[60] h-screen bg-[#151515] shadow-2xl flex flex-col ${
+        isFullscreen || isMobile ? "" : "border-l border-surface-800"
+      } ${!isDragging ? "transition-all duration-300" : "select-none"}`}
     >
+      {/* Resizer Handle */}
+      {!isFullscreen && !isMobile && (
+        <div 
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          className="absolute left-0 top-0 bottom-0 w-2 -translate-x-1/2 cursor-col-resize z-50 hover:bg-brand-500/50 transition-colors"
+        />
+      )}
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-surface-800 bg-surface-900 shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-surface-800 bg-[#151515] shrink-0">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 text-surface-100">
             <Terminal size={18} className="text-brand-400" />
-            <span className="font-semibold text-sm tracking-wide">Sandbox</span>
+            <span className="font-semibold text-sm tracking-wide">Sandpack IDE</span>
           </div>
 
-          <div className="flex items-center p-0.5 bg-surface-800 rounded-lg">
-            <button
-              onClick={() => setLanguage("javascript")}
-              className={`px-3 py-1 text-[13px] font-medium rounded-md transition-all ${
-                language === "javascript" 
-                  ? "bg-surface-700 text-surface-50 shadow-subtle" 
-                  : "text-surface-400 hover:text-surface-200"
-              }`}
+          <div className="flex items-center p-0.5 bg-surface-900 rounded-lg border border-surface-800">
+            <div className="flex items-center pl-2 pr-1 text-surface-500">
+              <LayoutTemplate size={14} />
+            </div>
+            <select
+              value={template}
+              onChange={(e) => setTemplate(e.target.value)}
+              className="bg-transparent text-[13px] font-medium text-surface-200 outline-none pr-2 py-1 cursor-pointer"
             >
-              JS Console
-            </button>
-            <button
-              onClick={() => setLanguage("html")}
-              className={`px-3 py-1 text-[13px] font-medium rounded-md transition-all ${
-                language === "html" 
-                  ? "bg-surface-700 text-surface-50 shadow-subtle" 
-                  : "text-surface-400 hover:text-surface-200"
-              }`}
-            >
-              HTML/CSS
-            </button>
+              <option value="vanilla" className="bg-surface-800 text-surface-100">Vanilla JS</option>
+              <option value="vanilla-ts" className="bg-surface-800 text-surface-100">TypeScript</option>
+              <option value="react" className="bg-surface-800 text-surface-100">React</option>
+              <option value="node" className="bg-surface-800 text-surface-100">Node.js</option>
+              <option value="vue" className="bg-surface-800 text-surface-100">Vue.js</option>
+              <option value="static" className="bg-surface-800 text-surface-100">HTML/CSS</option>
+            </select>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={runCode}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-md text-[13px] font-semibold transition-colors shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            onClick={() => setShowExplorer(!showExplorer)}
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-md text-[12px] font-medium transition-colors ${
+              showExplorer ? "bg-brand-500/20 text-brand-400" : "text-surface-400 hover:text-surface-200"
+            }`}
+            title="Toggle File Explorer"
           >
-            <Play size={14} fill="currentColor" />
-            Run
+            Files
           </button>
           
-          <div className="w-px h-5 bg-surface-700 mx-1" />
+          <button
+            onClick={() => setShowConsole(!showConsole)}
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-md text-[12px] font-medium transition-colors ${
+              showConsole ? "bg-brand-500/20 text-brand-400" : "text-surface-400 hover:text-surface-200"
+            }`}
+            title="Toggle Console"
+          >
+            Console
+          </button>
+
+          <div className="w-px h-5 bg-surface-800 mx-1" />
 
           <button
             onClick={() => setIsFullscreen(!isFullscreen)}
@@ -140,84 +141,63 @@ export default function CodeSandbox({ isOpen, onClose }) {
           <button
             onClick={onClose}
             className="p-1.5 text-surface-400 hover:bg-red-500/20 hover:text-red-400 rounded-md transition-colors"
-            title="Close Sandbox"
+            title="Close IDE"
           >
             <X size={18} />
           </button>
         </div>
       </div>
 
-      {/* Main Content Area: Split vertically */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* Editor Pane (Top half) */}
-        <div className="flex-1 min-h-[300px] bg-[#1e1e1e]">
-          <div className="px-4 py-2 border-b border-surface-800/50 flex items-center gap-2">
-            <Code size={14} className="text-surface-500" />
-            <span className="text-xs text-surface-500 font-mono tracking-wider uppercase">
-              {language === "javascript" ? "index.js" : "index.html"}
-            </span>
-          </div>
-          <Editor
-            height="calc(100% - 37px)"
-            language={language}
-            theme="vs-dark"
-            value={code}
-            onChange={(val) => setCode(val)}
-            onMount={handleEditorDidMount}
-            options={{
-              minimap: { enabled: false },
-              fontSize: 14,
-              fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-              padding: { top: 16 },
-              scrollBeyondLastLine: false,
-              smoothScrolling: true,
-              cursorBlinking: "smooth",
-            }}
-          />
-        </div>
-
-        {/* Output Pane (Bottom half) */}
-        <div className="h-[40%] min-h-[200px] flex flex-col border-t border-surface-800 bg-surface-950 shrink-0">
-          <div className="px-4 py-2 border-b border-surface-800/50 flex items-center gap-2 bg-surface-900/50">
-            <MonitorPlay size={14} className="text-surface-500" />
-            <span className="text-xs text-surface-500 font-mono tracking-wider uppercase">
-              {language === "javascript" ? "Console Output" : "Preview"}
-            </span>
-          </div>
-          
-          <div className="flex-1 overflow-auto p-4 font-mono text-[13px]">
-            {language === "javascript" ? (
-              <div className="space-y-1">
-                {output.length === 0 && (
-                  <span className="text-surface-600">No output. Press Run to execute.</span>
-                )}
-                {output.map((log, i) => (
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-h-0 bg-[#151515]">
+        <SandpackProvider 
+          template={template} 
+          theme="dark"
+          options={{
+            classes: {
+              "sp-layout": "h-full rounded-none border-none bg-transparent",
+              "sp-wrapper": "h-full",
+            }
+          }}
+        >
+          <SandpackLayout className="h-full flex-1 !flex-col rounded-none border-none">
+            {/* Top row: Explorer + Editor */}
+            <div className={`flex w-full flex-1 min-h-0 ${isDraggingExplorer ? "select-none transition-none" : ""}`}>
+              {showExplorer && (
+                <div style={{ width: `${explorerWidth}px` }} className="relative flex-shrink-0 h-full border-r border-surface-800">
+                  <SandpackFileExplorer autoHiddenFiles={true} style={{ height: "100%", width: "100%" }} />
                   <div 
-                    key={i} 
-                    className={`pb-1 ${
-                      log.type === 'error' ? 'text-red-400' :
-                      log.type === 'warn' ? 'text-yellow-400' :
-                      log.type === 'info' ? 'text-surface-500 italic' :
-                      'text-surface-200'
-                    }`}
-                  >
-                    <span className="text-surface-600 mr-2 select-none">&gt;</span>
-                    {log.msg}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="w-full h-full bg-white rounded overflow-hidden">
-                <iframe
-                  title="html-preview"
-                  srcDoc={htmlPreview || "<div style='padding:1rem;color:#666;font-family:sans-serif;'>Press Run to render HTML preview.</div>"}
-                  className="w-full h-full border-none"
-                  sandbox="allow-scripts"
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      setIsDraggingExplorer(true);
+                    }}
+                    className="absolute right-0 top-0 bottom-0 w-2 translate-x-1/2 cursor-col-resize z-10 hover:bg-brand-500/50 transition-colors"
+                  />
+                </div>
+              )}
+              <SandpackCodeEditor 
+                showTabs={true} 
+                showLineNumbers={true} 
+                showInlineErrors={true} 
+                style={{ height: "100%", flex: 1 }} 
+              />
+            </div>
+            
+            {/* Bottom row: Preview + Console */}
+            <div className="flex flex-col w-full border-t border-surface-800" style={{ height: "45%", minHeight: "250px" }}>
+              <SandpackPreview 
+                showOpenInCodeSandbox={false}
+                showRefreshButton={true}
+                style={{ flex: 1, borderBottom: showConsole ? "1px solid #2e2e2e" : "none" }} 
+              />
+              {showConsole && (
+                <SandpackConsole 
+                  style={{ height: "40%", minHeight: "120px" }} 
                 />
-              </div>
-            )}
-          </div>
-        </div>
+              )}
+            </div>
+          </SandpackLayout>
+        </SandpackProvider>
       </div>
     </div>
   );

@@ -54,6 +54,7 @@ export default function App() {
   const [activeTopicId, setActiveTopicId] = useState("");
   const [breadcrumb, setBreadcrumb] = useState({ category: "", topic: "" });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [isSandboxOpen, setIsSandboxOpen] = useState(false);
 
   const [visitedTopics, setVisitedTopics] = useState(() => {
@@ -160,6 +161,7 @@ export default function App() {
         visitedTopics={visitedTopics}
         onSelectTopic={handleSelectTopic}
         mobileOpen={mobileOpen}
+        desktopSidebarOpen={desktopSidebarOpen}
         onMobileClose={() => setMobileOpen(false)}
         onBackToHome={() => setCurrentCourse(null)}
       />
@@ -170,9 +172,20 @@ export default function App() {
           darkMode={darkMode}
           onToggleDark={() => setDarkMode(!darkMode)}
           breadcrumb={breadcrumb}
-          onMobileMenuOpen={() => setMobileOpen(true)}
+          onToggleSidebar={() => {
+            if (window.innerWidth < 1024) {
+              setMobileOpen(true);
+            } else {
+              setDesktopSidebarOpen(!desktopSidebarOpen);
+            }
+          }}
           onBackToHome={() => setCurrentCourse(null)}
-          onToggleSandbox={() => setIsSandboxOpen(!isSandboxOpen)}
+          onToggleSandbox={() => {
+            setIsSandboxOpen(!isSandboxOpen);
+            if (!isSandboxOpen && window.innerWidth >= 1024) {
+              setDesktopSidebarOpen(false);
+            }
+          }}
         />
 
         {/* Scrollable Content */}

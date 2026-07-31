@@ -70,7 +70,12 @@ export default function CourseSelector({ onSelectCourse, darkMode, onToggleDark 
       </div>
 
       {/* Header */}
-      <div className="max-w-4xl w-full z-10 text-center mb-12">
+      <div className="max-w-4xl w-full z-10 flex flex-col items-center text-center mb-12">
+        <img 
+          src="/logo.png" 
+          alt="Upgrade Myself Logo" 
+          className="w-24 h-24 object-contain mb-6 drop-shadow-2xl rounded-2xl" 
+        />
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 font-semibold text-[11px] uppercase tracking-wider mb-5 border border-brand-100 dark:border-brand-800/50">
           <Sparkles size={12} />
           <span>Hệ sinh thái học tập</span>

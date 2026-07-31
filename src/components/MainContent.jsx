@@ -207,7 +207,7 @@ const MainContent = memo(({ section, navigationData, activeTopicId, onSelectTopi
   }
 
   return (
-    <article className="flex-1 max-w-4xl mx-auto px-5 md:px-10 py-10 w-full">
+    <article key={activeTopicId} className="animate-fade-in flex-1 max-w-4xl mx-auto px-5 md:px-10 py-10 w-full">
       {/* Section Header */}
       <header className="mb-10 pb-6 border-b border-surface-200 dark:border-surface-800">
         <div className="flex items-start justify-between gap-4">

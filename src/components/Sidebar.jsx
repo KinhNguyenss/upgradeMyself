@@ -1,4 +1,4 @@
-import { useState, useCallback, memo } from "react";
+import { useState, useCallback, memo, useEffect } from "react";
 import {
   ChevronRight,
   Layers,
@@ -105,6 +105,7 @@ export default function Sidebar({
   visitedTopics,
   onSelectTopic,
   mobileOpen,
+  desktopSidebarOpen = true,
   onMobileClose,
   onBackToHome,
 }) {
@@ -116,8 +117,19 @@ export default function Sidebar({
     [onSelectTopic, onMobileClose]
   );
 
+  // Auto-scroll sidebar to active topic when navigating
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const activeItems = document.querySelectorAll(".sidebar-item-active");
+      activeItems.forEach(el => {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [activeTopicId]);
+
   const sidebarContent = (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-[260px]">
       {/* Logo / Header */}
       <button 
         onClick={onBackToHome}
@@ -176,7 +188,7 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-[260px] shrink-0 h-screen sticky top-0 bg-surface-50/50 dark:bg-surface-950/50 layout-border-r overflow-hidden">
+      <aside className={`hidden lg:flex flex-col shrink-0 h-screen sticky top-0 bg-surface-50/50 dark:bg-surface-950/50 overflow-hidden transition-all duration-300 ease-in-out ${desktopSidebarOpen ? "w-[260px] layout-border-r" : "w-0 border-none"}`}>
         {sidebarContent}
       </aside>
 
