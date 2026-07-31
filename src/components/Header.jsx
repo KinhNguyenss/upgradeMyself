@@ -1,4 +1,4 @@
-import { Sun, Moon, Menu, ChevronRight, Home } from "lucide-react";
+import { Sun, Moon, Menu, ChevronRight, Home, Terminal } from "lucide-react";
 
 export default function Header({
   darkMode,
@@ -6,6 +6,7 @@ export default function Header({
   breadcrumb,
   onMobileMenuOpen,
   onBackToHome,
+  onToggleSandbox
 }) {
   return (
     <header className="sticky top-0 z-30 bg-surface-50/80 dark:bg-surface-950/80 backdrop-blur-md layout-border-b">
@@ -62,6 +63,16 @@ export default function Header({
           >
             <Home size={16} />
             <span className="hidden sm:inline">Home</span>
+          </button>
+
+          {/* Sandbox Toggle */}
+          <button
+            onClick={onToggleSandbox}
+            title="Open Code Sandbox"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-brand-600 hover:bg-brand-500 text-white transition-all duration-150 text-[13px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 hover:-translate-y-0.5"
+          >
+            <Terminal size={15} />
+            <span className="hidden sm:inline">Code Editor</span>
           </button>
 
           {/* Dark Mode Toggle */}

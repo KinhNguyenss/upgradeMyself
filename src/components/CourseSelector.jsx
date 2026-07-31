@@ -1,6 +1,6 @@
 import {
-  BookOpen, Code2, Sparkles, ArrowRight, Layers, FileCode2,
-  Shield, Coins, Network, Lock, Zap
+  ArrowRight, Code2, FileCode2, Sparkles, Layers,
+  Shield, Coins, Network, Lock, Zap, Sun, Moon
 } from "lucide-react";
 
 function CourseCard({ courseId, iconBg, iconGradient, Icon, iconColor,
@@ -41,11 +41,33 @@ function CourseCard({ courseId, iconBg, iconGradient, Icon, iconColor,
   );
 }
 
-export default function CourseSelector({ onSelectCourse }) {
+export default function CourseSelector({ onSelectCourse, darkMode, onToggleDark }) {
   return (
     <div className="min-h-screen bg-surface-50 dark:bg-surface-950 flex flex-col items-center justify-start py-12 px-4 relative overflow-hidden">
       {/* Background (Subtle grid instead of big blur blobs) */}
       <div className="absolute inset-0 z-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMTUwLCAxNTAsIDE1MCwgMC4xKSIvPjwvc3ZnPg==')] opacity-50 dark:opacity-20 pointer-events-none" />
+
+      {/* Theme Toggle */}
+      <div className="absolute top-6 right-6 z-20">
+        <button
+          onClick={onToggleDark}
+          title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 transition-all duration-300 shadow-subtle hover:shadow-elevated hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <span className="relative w-5 h-5 flex items-center justify-center">
+            <Sun
+              size={18}
+              className={`absolute inset-0 transition-all duration-300 ${darkMode ? "opacity-0 rotate-90 scale-50" : "opacity-100 rotate-0 scale-100"
+                } text-amber-500`}
+            />
+            <Moon
+              size={18}
+              className={`absolute inset-0 transition-all duration-300 ${darkMode ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-50"
+                } text-blue-400`}
+            />
+          </span>
+        </button>
+      </div>
 
       {/* Header */}
       <div className="max-w-4xl w-full z-10 text-center mb-12">
@@ -54,10 +76,10 @@ export default function CourseSelector({ onSelectCourse }) {
           <span>Hệ sinh thái học tập</span>
         </div>
         <h1 className="text-4xl md:text-5xl font-bold text-surface-950 dark:text-white tracking-tight mb-4 leading-tight">
-          Chọn Lộ Trình Lập Trình
+          Kính Nguyễn Lộ Trình Lập Trình
         </h1>
         <p className="text-base text-surface-500 dark:text-surface-400 max-w-xl mx-auto leading-relaxed">
-          Từ nền tảng Front-End đến Blockchain Enterprise — lộ trình từng bước, bài bản và thực chiến.
+          Từ nền tảng Front-End, Backend, Fullstack và Web3 & Blockchain Dapp
         </p>
       </div>
 
@@ -77,7 +99,7 @@ export default function CourseSelector({ onSelectCourse }) {
             iconBg=""
             iconGradient="from-blue-500 to-indigo-600"
             Icon={FileCode2}
-            title="HTML & CSS Basics"
+            title="HTML & CSS Cơ bản"
             description="Xây dựng cấu trúc website vững chắc và trang trí giao diện chuyên nghiệp với HTML5, CSS3, Flexbox, Grid và Bootstrap."
             labelText="Start Learning"
             labelColor="text-blue-600 dark:text-blue-400"
@@ -88,7 +110,7 @@ export default function CourseSelector({ onSelectCourse }) {
             iconBg=""
             iconGradient="from-amber-400 to-orange-500"
             Icon={Code2}
-            title="JavaScript Fundamentals"
+            title="JavaScript Cơ bản"
             description="Tư duy lập trình logic, cấu trúc dữ liệu, thuật toán, OOP và thao tác DOM để tạo ra web động."
             labelText="Start Learning"
             labelColor="text-amber-600 dark:text-amber-400"
@@ -110,7 +132,7 @@ export default function CourseSelector({ onSelectCourse }) {
         {/* Lộ trình badge */}
         <div className="flex items-center gap-2 mb-6">
           <span className="text-xs text-surface-400 dark:text-surface-500 font-medium uppercase tracking-wider">Lộ trình đề xuất:</span>
-          {["Tổng Quan", "Nhập Môn Dev", "Nâng Cao"].map((s, i) => (
+          {["Tổng Quan", "Cơ Bản", "Nâng Cao", "Lưu ý vừa học vừa code tìm hiểu thêm"].map((s, i) => (
             <span key={s} className="flex items-center gap-1.5">
               <span className="text-[11px] font-semibold text-surface-600 dark:text-surface-400 bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">{s}</span>
               {i < 2 && <ArrowRight size={10} className="text-surface-300 dark:text-surface-600" />}
@@ -140,9 +162,9 @@ export default function CourseSelector({ onSelectCourse }) {
             iconBg=""
             iconGradient="from-violet-500 to-purple-600"
             Icon={Shield}
-            badge="Hoàn chỉnh"
+            badge="Cập nhật"
             badgeColor="bg-violet-100/50 text-violet-700 dark:bg-violet-900/20 dark:text-violet-400 border-violet-200 dark:border-violet-800/30"
-            title="Nhập Môn Blockchain Dev"
+            title="Blockchain Cơ Bản"
             description="Solidity Language, Solidity Advanced, Smart Contract Security và Token Standards (ERC20, ERC721, ERC1155...)."
             labelText="Start Learning"
             labelColor="text-violet-600 dark:text-violet-400"

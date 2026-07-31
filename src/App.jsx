@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import MainContent from "./components/MainContent";
+import CodeSandbox from "./components/CodeSandbox";
 import CourseSelector from "./components/CourseSelector";
 import { sections as jsSections, navigationData as jsNavigation } from "./data/content";
 import { sections as htmlSections, navigationData as htmlNavigation } from "./data/htmlCssContent";
@@ -53,6 +54,7 @@ export default function App() {
   const [activeTopicId, setActiveTopicId] = useState("");
   const [breadcrumb, setBreadcrumb] = useState({ category: "", topic: "" });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isSandboxOpen, setIsSandboxOpen] = useState(false);
 
   const [visitedTopics, setVisitedTopics] = useState(() => {
     const saved = localStorage.getItem("jsguide-visited");
@@ -144,7 +146,7 @@ export default function App() {
   const currentSection = courseData.sections[activeTopicId] || null;
 
   if (!currentCourse) {
-    return <CourseSelector onSelectCourse={handleSelectCourse} />;
+    return <CourseSelector onSelectCourse={handleSelectCourse} darkMode={darkMode} onToggleDark={toggleDark} />;
   }
 
   return (
@@ -166,10 +168,11 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <Header
           darkMode={darkMode}
-          onToggleDark={toggleDark}
+          onToggleDark={() => setDarkMode(!darkMode)}
           breadcrumb={breadcrumb}
           onMobileMenuOpen={() => setMobileOpen(true)}
           onBackToHome={() => setCurrentCourse(null)}
+          onToggleSandbox={() => setIsSandboxOpen(!isSandboxOpen)}
         />
 
         {/* Scrollable Content */}
@@ -181,6 +184,12 @@ export default function App() {
             onSelectTopic={handleSelectTopic}
           />
         </main>
+
+        {/* Code Sandbox Drawer */}
+        <CodeSandbox 
+          isOpen={isSandboxOpen} 
+          onClose={() => setIsSandboxOpen(false)} 
+        />
       </div>
     </div>
   );
