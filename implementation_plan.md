@@ -145,3 +145,32 @@ TUẦN 12    │  Project Thực Tế
 ---
 
 > 💡 **Gợi ý:** Khi học **JS Nâng Cao** xong, bạn có thể thêm các kiến thức đó vào documentation app này (Event Loop, Promises, Async/Await, this keyword) — vừa học vừa consolidate luôn vào toolkit!
+
+📅 NGÀY 1-2: EVENT LOOP (QUAN TRỌNG NHẤT)
+  → ZendVN Bài 1-4  (Async, Runtime, Execution Context)
+  → ZendVN Bài 21-25 (Concurrency, Event Loop, setTimeout)
+  → ZendVN Bài 26-29 (Practice)
+
+📅 NGÀY 3: PROMISES & ASYNC/AWAIT (ZendVN THIẾU!)
+  → Học từ: F8 Official hoặc YouTube "Promises JS F8"
+  → Tìm video: "Promise JavaScript F8 Official" (series riêng)
+  → Hoặc: javascript.info/promise-basics (bài viết cực tốt)
+
+📅 NGÀY 4: CLOSURE + THIS
+  → TechMely/F8: Closure (video 40 phút của F8 Official)
+  → ZendVN Bài 14-15: Closure 01-02
+  → ZendVN Bài 16-18: this, bind/call/apply
+  → TechMely: "this" video
+
+📅 NGÀY 5: PRIMITIVE vs REFERENCE TYPES
+  → F8 Official: Primitive & Reference Types (29 phút)
+  → Thực hành: viết code test pass-by-value vs reference
+
+📅 NGÀY 6: XÔNG NHANH (tổng ~2-3 tiếng)
+  → ZendVN Bài 20: Strict Mode (7 phút)
+  → F8/TechMely: Shallow vs Deep copy
+  → F8/TechMely: IIFE (hiểu để đọc code cũ)
+
+📅 NGÀY 7: CONSOLIDATE
+  → Viết lại toàn bộ 6 chủ đề vào documentation app của bạn
+  → → Bắt đầu Node.js!

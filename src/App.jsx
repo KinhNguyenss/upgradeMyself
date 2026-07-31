@@ -5,6 +5,42 @@ import MainContent from "./components/MainContent";
 import CourseSelector from "./components/CourseSelector";
 import { sections as jsSections, navigationData as jsNavigation } from "./data/content";
 import { sections as htmlSections, navigationData as htmlNavigation } from "./data/htmlCssContent";
+import {
+  sections as bcOverviewSections,
+  navigationData as bcOverviewNavigation,
+} from "./data/blockchainOverviewContent";
+import {
+  sections as bcBasicSections,
+  navigationData as bcBasicNavigation,
+} from "./data/blockchainBasicContent";
+import {
+  sections as bcAdvancedSections,
+  navigationData as bcAdvancedNavigation,
+} from "./data/blockchainAdvancedContent";
+
+// First topic of each course (used as default when entering a course)
+const COURSE_DEFAULTS = {
+  "html-css": {
+    topicId: "html-intro",
+    breadcrumb: { category: "1. HTML Cơ Bản", topic: "Khái Niệm HTML" },
+  },
+  js: {
+    topicId: "data-types",
+    breadcrumb: { category: "1. Core Fundamentals", topic: "Kiểu Dữ Liệu (Data Types)" },
+  },
+  "blockchain-overview": {
+    topicId: "dlt-overview",
+    breadcrumb: { category: "Chương 1: Distributed Ledger", topic: "Sổ Cái Phân Tán (DLT)" },
+  },
+  "blockchain-basic": {
+    topicId: "sol-file-structure",
+    breadcrumb: { category: "Chương 10: Solidity Language", topic: "Cấu Trúc File Solidity" },
+  },
+  "blockchain-advanced": {
+    topicId: "adv-hardhat",
+    breadcrumb: { category: "Chương 14: Development Environment", topic: "Hardhat Setup & Tasks" },
+  },
+};
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -30,43 +66,65 @@ export default function App() {
   }, [darkMode]);
 
   const courseData = useMemo(() => {
-    if (currentCourse === "html-css") {
-      return {
-        navigation: htmlNavigation,
-        sections: htmlSections,
-        title: "HTML & CSS Basics",
-        subtitle: "Front-End Foundation"
-      };
+    switch (currentCourse) {
+      case "html-css":
+        return {
+          navigation: htmlNavigation,
+          sections: htmlSections,
+          title: "HTML & CSS Basics",
+          subtitle: "Front-End Foundation",
+        };
+      case "blockchain-overview":
+        return {
+          navigation: bcOverviewNavigation,
+          sections: bcOverviewSections,
+          title: "Blockchain Tổng Quan",
+          subtitle: "Foundation Series",
+        };
+      case "blockchain-basic":
+        return {
+          navigation: bcBasicNavigation,
+          sections: bcBasicSections,
+          title: "Nhập Môn Blockchain Dev",
+          subtitle: "Solidity & Security",
+        };
+      case "blockchain-advanced":
+        return {
+          navigation: bcAdvancedNavigation,
+          sections: bcAdvancedSections,
+          title: "Blockchain Nâng Cao",
+          subtitle: "Enterprise Series",
+        };
+      default:
+        // "js" and any unknown course
+        return {
+          navigation: jsNavigation,
+          sections: jsSections,
+          title: "JS Fundamentals",
+          subtitle: "Learning Guide",
+        };
     }
-    return {
-      navigation: jsNavigation,
-      sections: jsSections,
-      title: "JS Fundamentals",
-      subtitle: "Learning Guide"
-    };
   }, [currentCourse]);
 
-  const handleSelectTopic = useCallback((topicId, categoryTitle) => {
-    setActiveTopicId(topicId);
-    const section = courseData.sections[topicId];
-    setBreadcrumb({
-      category: categoryTitle,
-      topic: section?.title || topicId,
-    });
-    // Scroll to top on topic change
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [courseData.sections]);
+  const handleSelectTopic = useCallback(
+    (topicId, categoryTitle) => {
+      setActiveTopicId(topicId);
+      const section = courseData.sections[topicId];
+      setBreadcrumb({
+        category: categoryTitle,
+        topic: section?.title || topicId,
+      });
+      // Scroll to top on topic change
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [courseData.sections]
+  );
 
   const handleSelectCourse = useCallback((courseId) => {
     setCurrentCourse(courseId);
-    // Set default topic based on course
-    if (courseId === "html-css") {
-      setActiveTopicId("html-intro");
-      setBreadcrumb({ category: "1. HTML Cơ Bản", topic: "Khái Niệm HTML" });
-    } else {
-      setActiveTopicId("data-types");
-      setBreadcrumb({ category: "1. Core Fundamentals", topic: "Kiểu Dữ Liệu (Data Types)" });
-    }
+    const defaults = COURSE_DEFAULTS[courseId] || COURSE_DEFAULTS["js"];
+    setActiveTopicId(defaults.topicId);
+    setBreadcrumb(defaults.breadcrumb);
   }, []);
 
   const toggleDark = useCallback(() => setDarkMode((v) => !v), []);

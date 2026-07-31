@@ -7,7 +7,7 @@ const navigationData = [
     icon: "Layout",
     topics: [
       { id: "html-dom", title: "Khái Niệm HTML & DOM" },
-      { id: "html-meta-seo", title: "Thẻ Meta, SEO & Favicon" },
+      { id: "html-meta-seo", title: "Thẻ Meta, SEO & Logo" },
       { id: "html-semantic-a11y", title: "Semantic HTML & Khả Năng Tiếp Cận (A11y)" },
       { id: "html-media-iframe", title: "Hình Ảnh, Audio, Video & Iframe" },
       { id: "html-forms-advanced", title: "Biểu Mẫu (Forms) Nâng Cao" },
@@ -74,7 +74,7 @@ const sections = {
     ]
   },
   "html-meta-seo": {
-    title: "Thẻ Meta, SEO & Favicon",
+    title: "Thẻ Meta, SEO & Logo",
     content: [
       { type: "concept", text: "**Thẻ Meta** là các thẻ ẩn nằm trong `<head>`, chứa siêu dữ liệu (metadata) báo cho trình duyệt và các cỗ máy tìm kiếm (Google, Bing) biết trang web của bạn nói về cái gì, dùng ngôn ngữ nào, hiển thị ra sao trên thiết bị di động. SEO (Search Engine Optimization) cơ bản bắt nguồn từ việc viết thẻ Meta chuẩn xác." },
       {
@@ -82,7 +82,7 @@ const sections = {
           ["`<meta charset=\"...\">`", "Định dạng bộ gõ (thường là UTF-8 để gõ tiếng Việt).", "`<meta charset=\"UTF-8\">`"],
           ["`<meta name=\"viewport\">`", "Vô cùng quan trọng để web hiển thị đúng tỷ lệ trên điện thoại.", "`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">`"],
           ["`<meta name=\"description\">`", "Đoạn mô tả ngắn hiện trên Google Search.", "`<meta name=\"description\" content=\"Học lập trình Web...\">`"],
-          ["`<link rel=\"icon\">`", "Favicon: cái icon nhỏ trên tab trình duyệt.", "`<link rel=\"icon\" href=\"favicon.ico\">`"]
+          ["`<link rel=\"icon\">`", "Logo: cái icon nhỏ trên tab trình duyệt.", "`<link rel=\"icon\" href=\"favicon.ico\">`"]
         ]
       }
     ]

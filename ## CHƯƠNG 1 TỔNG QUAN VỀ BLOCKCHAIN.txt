@@ -1,0 +1,3480 @@
+## CHƯƠNG 1: TỔNG QUAN VỀ BLOCKCHAIN VÀ SỔ CÁI PHÂN TÁN
+
+### 1. Sổ cái phân tán (Distributed Ledger - DLT)
+
+* **Ledger (Sổ cái):** Sổ ghi lại toàn bộ lịch sử các giao dịch hoặc sự kiện xảy ra theo thứ tự thời gian.
+* **Distributed (Phân tán):** Dữ liệu không được tập trung tại một máy chủ (server) mà được phân phối và sao chép trên nhiều node trong mạng.
+* **Đặc điểm:**
+* Mạng lưới phân node, mỗi node giữ một bản sao của dữ liệu.
+* Các node phải luôn đồng bộ dữ liệu với nhau.
+* Không phụ thuộc vào bất kỳ máy chủ trung tâm nào.
+
+
+* **Mục đích:** Khi một vài node bị hỏng hoặc lỗi, hệ thống vẫn hoạt động bình thường và dữ liệu vẫn tồn tại.
+* *Lưu ý:* Distributed Ledger là khái niệm rộng, và Blockchain là một hình thức triển khai (implementation) của DLT.
+
+### 2. Blockchain là gì?
+
+* **Định nghĩa:** Là một công nghệ Sổ cái phân tán (Distributed Ledger). Thay vì có một database tập trung, dữ liệu được sao chép và lưu trữ đồng bộ, liên tục trên hàng ngàn máy tính (Node) thông qua mạng lưới P2P.
+* **Cơ chế hoạt động cốt lõi:** Sử dụng **Cryptography** (Mật mã học) và **Consensus** (Cơ chế đồng thuận) để đảm bảo tính toàn vẹn, minh bạch mà không cần phụ thuộc vào bên thứ ba trung gian.
+* **Tính bất biến và minh bạch:**
+* Các node sắp xếp dữ liệu vào các **Block** (Khối).
+* Mỗi block chứa **Mã băm (Hash)** của chính nó và mã Hash của block liền trước nó.
+* Nếu có bất kỳ sự sửa đổi dữ liệu nào -> Mã Hash thay đổi -> Toàn bộ các block phía sau bị sai lệch -> Sổ cái sẽ từ chối -> Chống gian lận.
+
+
+
+### 3. Thành phần mạng lưới
+
+#### A. Node
+
+* **Khái niệm:** Là một máy tính hoặc thiết bị tham gia vào mạng Blockchain, có nhiệm vụ lưu trữ, xác thực và truyền dữ liệu trong mạng.
+* **Bản chất:** Node *không phải* là blockchain, Node là *thành viên* của mạng blockchain. Số lượng Node là không cố định (Public Blockchain có hàng nghìn node, Private Blockchain có vài node).
+* **Phân loại:**
+* **Full Node:** Lưu trữ toàn bộ dữ liệu blockchain, tự xác thực dữ liệu và không phụ thuộc vào node khác.
+* **Light Node:** Không lưu dữ liệu đầy đủ, phụ thuộc vào Full Node để hoạt động.
+
+
+
+#### B. Mạng Peer-to-Peer (P2P)
+
+* **Khái niệm:** Là mô hình mạng lưới mà các Node kết nối và giao tiếp trực tiếp với nhau, không cần thông qua máy chủ trung tâm. Mỗi node vừa có thể gửi, vừa có thể nhận dữ liệu.
+* **Vai trò trong Blockchain:** Một mạng không có P2P thì không phải là Blockchain.
+* **Lý do sử dụng:** Loại bỏ điểm lỗi tập trung (Single point of failure), giúp dữ liệu lan truyền nhanh, tăng khả năng chịu lỗi và tính phi tập trung.
+
+---
+
+## CHƯƠNG 2: MẬT MÃ HỌC (CRYPTOGRAPHY) TRONG BLOCKCHAIN
+
+**Cryptography** là ngành khoa học nghiên cứu kỹ thuật toán học để bảo vệ thông tin, xác minh danh tính và đảm bảo tính toàn vẹn của dữ liệu. Mối quan hệ cốt lõi trong Blockchain gồm: Hash, Digital Signature và cặp khóa Public/Private Key.
+
+**Mục đích chính:**
+
+1. **Authentication:** Xác minh danh tính người gửi.
+2. **Integrity:** Đảm bảo dữ liệu không bị thay đổi trong quá trình lưu trữ và truyền tải.
+3. **Non-Repudiation (Chống chối bỏ):** Đảm bảo tính minh bạch, người gửi không thể phủ nhận việc mình đã thực hiện hành động đó.
+
+### 1. Hàm Băm (Hash Function)
+
+* **Khái niệm:** Là hàm toán học nhận dữ liệu đầu vào (Input) và trả về một giá trị có độ dài cố định (Output). Nó dùng để đại diện và bảo vệ tính toàn vẹn của dữ liệu (Integrity).
+* **Mục đích:** Chỉ để kiểm tra xem dữ liệu có bị thay đổi hay không. *Không dùng để mã hóa* và *Không dùng để giấu dữ liệu*.
+* **5 Đặc điểm cốt lõi của Hàm Băm:**
+1. **Định danh (Deterministic):** Cùng một input sẽ luôn cho ra cùng một giá trị Hash.
+2. **Fixed Length:** Dữ liệu đầu vào dù lớn hay nhỏ thì output luôn có độ dài cố định.
+3. **One-way Function:** Hàm một chiều, không thể suy ngược lại dữ liệu gốc từ giá trị Hash.
+4. **Avalanche Effect (Hiệu ứng tuyết lở):** Chỉ cần thay đổi một chi tiết rất nhỏ ở input, giá trị Hash sẽ thay đổi hoàn toàn.
+5. **Collision Resistance:** Rất khó (gần như không thể) tìm được 2 input khác nhau tạo ra cùng một giá trị Hash.
+
+
+
+**Bảng so sánh Hash và Encryption:**
+
+| Tiêu chí | Hash (Hàm băm) | Encryption (Mã hóa) |
+| --- | --- | --- |
+| **Chiều hoạt động** | Một chiều (Không thể giải mã) | Hai chiều (Có thể giải mã) |
+| **Mục đích** | Kiểm tra tính toàn vẹn (Integrity) | Bảo mật dữ liệu (Bằng Key) |
+
+### 2. Chữ ký số (Digital Signature)
+
+* **Khái niệm:** Là cơ chế bảo mật dùng **Private Key** để ký dữ liệu và **Public Key** để xác minh tính xác thực, nhằm chống mạo danh và đảm bảo dữ liệu không bị thay đổi.
+* **Mục đích:** Đạt được cả 3 yếu tố: Authentication (Xác minh người gửi), Integrity (Dữ liệu không bị đổi sau khi ký) và Non-Repudiation (Không thể chối bỏ việc đã ký).
+
+**Bảng so sánh Hash và Digital Signature:**
+
+| Tiêu chí | Hash | Digital Signature |
+| --- | --- | --- |
+| **Công dụng chính** | Kiểm tra tính toàn vẹn (Integrity) | Xác minh tính toàn vẹn + Danh tính |
+| **Cần dùng Key (Khóa)?** | Không cần | Cần Public Key và Private Key |
+| **Giá trị sinh ra** | Mã Hash | Chữ ký số (Signature) |
+| **Xác minh người tạo** | Không chứng minh được ai tạo ra | Chứng minh được danh tính người ký |
+
+### 3. Private Key, Public Key và Wallet Address
+
+| Thành phần | Đặc điểm và Chức năng |
+| --- | --- |
+| **Private Key** (Khóa riêng tư) | - Chỉ chủ sở hữu được biết, **tuyệt đối không chia sẻ**.<br>
+
+<br>- Dùng để tạo ra chữ ký số (Ký/Sign giao dịch).<br>
+
+<br>- Chứng minh quyền sở hữu tài sản. Mất Private Key = Mất tài sản.<br>
+
+<br>- Blockchain không lưu Private Key. |
+| **Public Key** (Khóa công khai) | - Được tạo ra từ Private Key, mọi người đều có thể biết.<br>
+
+<br>- Dùng để xác minh chữ ký số (Verify) xem có đúng do chủ Private Key tạo ra không.<br>
+
+<br>- Không thể dùng để ký. |
+| **Wallet Address** (Địa chỉ ví) | - Được tạo ra từ mã Hash của Public Key.<br>
+
+<br>- Là định danh tài khoản trên Blockchain.<br>
+
+<br>- Dùng để nhận tài sản. |
+
+---
+
+## CHƯƠNG 3: CƠ CHẾ ĐỒNG THUẬN (CONSENSUS)
+
+* **Khái niệm:** Là cơ chế giúp tất cả các Node trong mạng thống nhất về một trạng thái dữ liệu chung mà không cần bên thứ ba trung gian. Đảm bảo mọi node đều nhìn thấy dữ liệu giống nhau.
+* **Mục đích cốt lõi:**
+1. Đồng bộ dữ liệu mạng lưới.
+2. Ngăn chặn **Double Spending** (Chi tiêu kép - dùng 1 tài sản tiêu ở nhiều chỗ).
+3. Chống lại các node xấu (gian lận).
+
+
+* **Phân biệt Consensus và Mining:**
+* Consensus không phải là Mining. Mining (Đào coin) chỉ là một *phương pháp* để đạt được Consensus.
+* Tương tự, PoW (Proof of Work) không phải là Consensus, mà PoW là một *thuật toán* Consensus.
+
+
+* **Các thuật toán Consensus phổ biến:** PoW (Proof of Work), PoS (Proof of Stake), PBFT, PoA, Raft, IBFT.
+
+---
+
+## CHƯƠNG 4: CẤU TRÚC CỦA BLOCKCHAIN
+
+Bản chất của Blockchain là: Các Transaction (Giao dịch) $\rightarrow$ Được gom vào Block $\rightarrow$ Các Block liên kết thành Blockchain.
+
+### 1. Block (Khối)
+
+* **Định nghĩa:** Là đơn vị lưu trữ cơ bản trong Blockchain, dùng để chứa một tập hợp các giao dịch cùng với thông tin mô tả (Metadata) của chúng.
+* **Đặc điểm:** Block không hoạt động độc lập, nó luôn có mối liên kết chặt chẽ với block liền trước nó.
+* **Nhiệm vụ của Block:**
+* Gom các transaction (thay vì ghi từng giao dịch nhỏ lẻ, block gom nhiều giao dịch ghi cùng lúc).
+* Lưu Metadata (thông tin mô tả).
+* Liên kết với block khác tạo thành chuỗi.
+
+
+* **Cấu trúc 1 Block gồm 2 phần:**
+1. **Block Header:** Chứa Metadata định danh block (VD: Previous Hash, Timestamp, Nonce, Merkle Root, Version).
+2. **Block Body:** Chứa toàn bộ danh sách các Transaction của block đó.
+
+
+
+### 2. Previous Hash (Mã Hash của Block trước)
+
+* **Khái niệm:** Là giá trị Hash của block liền trước nó, được tạo và lưu bên trong Block Header của block hiện tại để tạo sự liên kết thành chuỗi (Chain).
+* **Mục đích:**
+* Tạo ra sự liên kết giữa các block.
+* Phát hiện ngay lập tức nếu dữ liệu bị sửa đổi.
+
+
+* *Lưu ý quan trọng:* Previous Hash không tự nó làm cho blockchain trở nên bất biến. Nó chỉ tạo ra mối liên kết giúp hệ thống **phát hiện ra mọi sự thay đổi** dù là nhỏ nhất.
+Thật tuyệt vời! Chuyển từ tổng quan kiến trúc mạng lưới sang đi sâu vào **Cấu trúc Block**, **Vòng đời Giao dịch (Transaction)** và **Cơ chế Phí Gas**, bạn đang chạm đến những phần cốt lõi và thực tế nhất của cách một Blockchain (đặc biệt là các mạng như Ethereum) vận hành.
+
+
+## CHƯƠNG 3 (Tiếp theo): ĐI SÂU VÀO CẤU TRÚC BLOCK
+
+Tính bất biến của Blockchain không phải tự nhiên mà có, nó là kết quả của sự kết hợp hoàn hảo giữa **Hash Chain (Chuỗi mã băm)** và **Cơ chế Đồng thuận (Consensus)**.
+
+### 1. Phân biệt Block Hash và Previous Hash
+
+| Tiêu chí | Block Hash (Mã băm hiện tại) | Previous Hash (Mã băm trước đó) |
+| --- | --- | --- |
+| **Định nghĩa** | Là giá trị Hash được tính toán từ *toàn bộ nội dung của Block hiện tại*. | Là giá trị Hash của *Block liền trước nó*, được sao chép và lưu vào Block hiện tại. |
+| **Mục đích** | Dùng để định danh Block và kiểm tra tính toàn vẹn (Integrity) của chính Block đó. | Dùng để liên kết các Block lại với nhau thành một chuỗi (Chain). |
+| **Vai trò bảo mật** | Nếu dữ liệu trong Block bị thay đổi, Block Hash sẽ lập tức thay đổi. | Đảm bảo nếu một Block bị sửa, toàn bộ chuỗi phía sau sẽ bị phá vỡ liên kết (sai Previous Hash). |
+
+### 2. Block Header (Đầu mục Khối)
+
+Phần đầu của Block chứa các thông tin siêu dữ liệu (Metadata) dùng để định danh, xác thực và liên kết Block. Bao gồm:
+
+* **Version:** Phiên bản của giao thức Blockchain đang sử dụng.
+* **Previous Hash:** Mã băm của Block liền trước.
+* **Merkle Root:** Mã băm đại diện cho toàn bộ các giao dịch (Transactions) có trong Block.
+* **Timestamp:** Thời điểm Block được tạo ra.
+* **Nonce:** Giá trị được thay đổi liên tục trong quá trình "đào" (Mining) để tìm ra Block Hash hợp lệ theo cơ chế Proof of Work (PoW).
+
+> **Vì sao phải chia Block thành Header và Body?**
+> Giúp kiểm tra cực nhanh! Các Miner (thợ đào) chỉ cần tính toán và xử lý phần Header nhỏ gọn mà không cần tải toàn bộ hàng ngàn giao dịch trong Body. Giúp các Light Node (Node nhẹ) xác minh giao dịch nhanh chóng.
+
+### 3. Merkle Tree & Merkle Root
+
+* **Merkle Tree (Cây Merkle):** Là cấu trúc dữ liệu dạng cây. Trong đó, mã Hash của các giao dịch (Transaction) được ghép cặp với nhau liên tục cho đến khi chỉ còn lại 1 mã Hash duy nhất.
+* *Sơ đồ cơ bản:*
+* Tx1 + Tx2 $\rightarrow$ Hash Tx12
+* Tx3 + Tx4 $\rightarrow$ Hash Tx34
+* Hash Tx12 + Hash Tx34 $\rightarrow$ **Merkle Root (HR)**
+
+
+
+
+* **Merkle Root:** Là giá trị Hash gốc, nằm trên cùng của Merkle Tree. Nó đại diện cho toàn bộ các giao dịch trong Block đó.
+* **Mục đích:** Giúp phát hiện ngay lập tức nếu có bất kỳ giao dịch nào bị sửa đổi. Đồng thời cho phép các Light Node kiểm tra xem một giao dịch cụ thể có tồn tại trong Block hay không mà không cần tải toàn bộ Block.
+
+---
+
+## CHƯƠNG 4: GIAO DỊCH (TRANSACTION) VÀ VÒNG ĐỜI
+
+### 1. Giao dịch (Transaction) là gì?
+
+Là một bản ghi (Record) mang yêu cầu thực hiện một hành động làm **thay đổi trạng thái** của dữ liệu trên Blockchain.
+
+**Thành phần tổng quát của một Transaction:**
+
+1. **Sender:** Địa chỉ ví người gửi.
+2. **Receiver:** Địa chỉ ví người nhận.
+3. **Value:** Giá trị tài sản di chuyển (VD: số lượng ETH, BTC...).
+4. **Data:** Dữ liệu bổ sung (thường dùng khi tương tác với Smart Contract).
+5. **Signature (Chữ ký số):** Được tạo ra bởi Private Key của người gửi để chứng minh quyền sở hữu tài sản.
+6. **Nonce:** Số thứ tự giao dịch của tài khoản đó. Dùng để ngăn chặn tấn công phát lại (Replay Attack) và đảm bảo giao dịch được xử lý đúng trình tự.
+
+### 2. Vòng đời của một Giao dịch (Transaction Lifecycle)
+
+Toàn bộ quá trình từ lúc tạo ra đến khi lưu vĩnh viễn trên Blockchain trải qua các bước:
+
+1. **Create Transaction:** Người dùng (User) tạo một lệnh giao dịch mới.
+2. **Sign (Ký):** Dùng Private Key để ký xác nhận, đảm bảo tính toàn vẹn và chứng minh quyền sở hữu.
+3. **Broadcast (Phát sóng):** Giao dịch đã ký được gửi đến một Node và lan truyền ra toàn mạng lưới P2P.
+4. **Mempool:** Giao dịch đi vào vùng chờ (bộ nhớ đệm). Tại đây, nó chờ được đưa vào Block. *(Bản chất Mempool chưa nằm trên Blockchain).*
+5. **Validate (Xác thực):** Các Node kiểm tra tính hợp lệ của giao dịch (Chữ ký, số dư, Nonce, Gas limit...).
+6. **Consensus (Đồng thuận):** Mạng lưới thống nhất quyết định xem các giao dịch nào hợp lệ để đưa vào Block tiếp theo.
+7. **Create Block:** Validator (hoặc Miner) đóng gói các giao dịch hợp lệ từ Mempool vào một Block mới và tính toán Block Hash.
+8. **Confirmation (Xác nhận):** Block được thêm vào chuỗi (Blockchain). Giao dịch chính thức được xác nhận.
+
+---
+
+## CHƯƠNG 5: TRẠNG THÁI (STATE) VÀ PHÍ GAS
+
+### 1. State và State Transition
+
+Blockchain vận hành như một cỗ máy trạng thái:
+
+* **Input:** Là các Transaction (Giao dịch).
+* **Processing:** Được xử lý bởi Blockchain Protocol / EVM (Ethereum Virtual Machine).
+* **Output (State):** Trạng thái hiện tại của mạng lưới.
+* **State Transition (Chuyển đổi trạng thái):** Là quá trình Blockchain thay đổi từ Trạng thái cũ $\rightarrow$ Trạng thái mới ngay sau khi thực thi một giao dịch hợp lệ. *(Blockchain chỉ thay đổi dữ liệu khi có Transaction).*
+
+### 2. Gas và Gas Fee
+
+* **Gas:** Là đơn vị đo lường tài nguyên tính toán (Computational Resource) cần thiết để thực hiện một giao dịch hoặc chạy Smart Contract. Nó *không phụ thuộc* vào giá của đồng coin (như ETH).
+* **Mục đích:** Trả công cho Validator/Miner xử lý giao dịch và chống lại vấn nạn Spam mạng lưới.
+
+**Các thuật ngữ quan trọng:**
+
+* **Gas Limit:** Lượng gas tối đa mà người dùng cho phép giao dịch được sử dụng.
+* **Gas Used:** Lượng gas thực tế mà giao dịch đã tiêu thụ sau khi thực thi xong.
+* **Gas Price:** Số tiền người dùng sẵn sàng trả cho mỗi đơn vị Gas.
+
+### 3. Công thức tính Gas Fee
+
+**Gas Fee** là số tiền thực tế người dùng bị trừ khỏi ví.
+
+* **Công thức cơ bản:** `Gas Fee = Gas Used × Gas Price`
+* **Sau bản cập nhật EIP-1559 (Của Ethereum):**
+`Gas Fee = Gas Used × (Base Fee + Priority Fee)`
+*(Trong đó: Base Fee bị đốt/burn, Priority Fee là tiền tip cho thợ đào).*
+
+> **Lưu ý cực kỳ quan trọng khi thực thi (Execution):**
+> Khi EVM bắt đầu thực thi giao dịch, nó sẽ tiêu tốn Gas. Nếu giao dịch thất bại (Bị Revert - ví dụ do lỗi logic Smart Contract hoặc hết Gas Limit giữa chừng), **trạng thái Blockchain không thay đổi, nhưng lượng Gas đã tiêu thụ (Gas Used) thì vẫn bị trừ mất** để trả công cho việc Node đã phải thực hiện tính toán.
+
+## CHƯƠNG 5: ĐI SÂU VÀO EVM & THỰC THI SMART CONTRACT
+
+### 1. Vì sao cần Signer & Wallet?
+
+Trước khi giao dịch được đưa vào EVM xử lý, nó phải được xác thực.
+
+* **Signer (Người ký):** Mọi transaction làm thay đổi trạng thái (State) đều **phải được ký** để chứng minh quyền sở hữu và đảm bảo tính xác thực (Authentication).
+* **Wallet (Ví):** Là ứng dụng hoặc phần mềm dùng để quản lý **Private Key**, tạo chữ ký số và giao tiếp với Blockchain qua Provider.
+* *Bản chất:* Ví **chứa Private Key**, tuyệt đối không chứa tiền. Tiền (Tài sản) nằm trên Blockchain.
+* *Cấu tạo của Ví:* Gồm Private Key + Address + Signer. (Một ví có thể chứa nhiều Account/Address).
+* *Lưu ý:* Ví không cần Internet để ký giao dịch (có thể ký offline - Cold Wallet), nhưng **cần Internet** để gửi giao dịch đó lên mạng lưới (thông qua Provider).
+
+
+
+### 2. EVM (Ethereum Virtual Machine)
+
+* **Định nghĩa:** Là môi trường thực thi (Execution Environment) chịu trách nhiệm chạy các Smart Contract trên mạng Ethereum.
+* **Bản chất:** Một máy tính ảo được tất cả các Node chạy để thực thi Smart Contract theo cùng một quy tắc chung, tạo ra một **State (Trạng thái)** duy nhất toàn cầu.
+* **Vai trò cốt lõi:**
+1. `Execute Smart Contract`: Thực thi code.
+2. `Update State`: Cập nhật trạng thái (Current State $\rightarrow$ New State).
+3. `Calculate Gas`: Tính toán phí Gas tiêu thụ.
+4. `Ensure Determinism`: **Đảm bảo tính tất định**. Cùng một input phải luôn cho ra cùng một output trên mọi Node.
+
+
+
+### 3. Luồng biên dịch và thực thi (Execution Flow)
+
+Máy ảo EVM không hiểu code do người viết (Solidity), nó chỉ hiểu mã máy.
+
+* **Luồng đi:** `User` $\rightarrow$ `Solidity (Source code)` $\rightarrow$ `Compiler (solc)` $\rightarrow$ `Bytecode & ABI` $\rightarrow$ `Transaction` $\rightarrow$ `EVM` $\rightarrow$ `Execute` $\rightarrow$ `New State`.
+* **Solidity Compiler (solc):** Trình biên dịch chuyển đổi mã nguồn con người đọc được thành **Bytecode** (Mã máy mà EVM có thể đọc và thực thi).
+
+### 4. Opcode & Không gian lưu trữ trong EVM
+
+Bytecode cơ bản là tập hợp các lệnh **Opcode (Operation Code)**. Mỗi Opcode sẽ tốn một lượng phí Gas nhất định. (VD: `PUSH`, `POP`, `ADD`, `SUB`, `MUL`, `DIV`, `SLOAD`, `SSTORE`...).
+
+Khi thực thi Opcode, EVM sử dụng 3 không gian lưu trữ dữ liệu chính:
+
+| Tiêu chí | Stack & Memory (Bộ nhớ tạm) | Storage (Lưu trữ vĩnh viễn) |
+| --- | --- | --- |
+| **Tính chất** | Tạm thời (Chỉ tồn tại khi EVM đang thực thi Transaction). | Vĩnh viễn (Lưu trạng thái - State của Smart Contract lên Blockchain). |
+| **Tốc độ** | Rất nhanh | Chậm hơn |
+| **Phí Gas** | Rất rẻ | Rất đắt |
+
+### 5. ABI (Application Binary Interface)
+
+* **Khái niệm:** Là "giao diện" của Smart Contract. Nó cho biết Contract đó có những Hàm (Functions) và Sự kiện (Events) nào.
+* **Mục đích cốt lõi:**
+* **Encode (Mã hóa):** Chuyển dữ liệu con người đọc được thành chuẩn nhị phân (Call data) để gửi cho EVM thực thi.
+* **Decode (Giải mã):** Chuyển dữ liệu nhị phân EVM trả về (Return data, Event Logs) thành dữ liệu con người có thể đọc hiểu.
+
+
+
+---
+
+## CHƯƠNG 6: GIAO TIẾP VỚI NODE QUA JSON-RPC
+
+Làm sao để một ứng dụng (Backend/Frontend) nói chuyện được với Blockchain? Câu trả lời là thông qua **RPC**.
+
+### 1. RPC (Remote Procedure Call)
+
+* **Định nghĩa:** Một giao thức cho phép gọi và thực thi một hàm trên máy mạng (Ethereum Node) giống như đang gọi hàm ở máy cục bộ.
+* **Bản chất:** Blockchain không lưu dữ liệu theo dạng Database truyền thống, nên ứng dụng không thể query trực tiếp. Phải thông qua Ethereum Node bằng RPC.
+
+**So sánh REST API và RPC:**
+
+* **REST API:** Hướng Tài nguyên (Resource). URL định danh tài nguyên (VD: `/user`, `/product`).
+* **RPC:** Hướng Hành động/Hàm (Method). Gọi thẳng tên hàm cần thực thi (VD: `eth_getBalance`).
+
+### 2. JSON-RPC
+
+Là giao thức RPC sử dụng định dạng dữ liệu **JSON** để gửi Yêu cầu (Request) và nhận Kết quả (Response).
+
+* **Cấu trúc Request:** `jsonrpc` (phiên bản), `id`, `method` (tên hàm cần gọi), `params` (danh sách tham số truyền vào).
+* **Cấu trúc Response:** `result` (kết quả thành công) hoặc `error` (nếu có lỗi).
+
+**Các Method JSON-RPC phổ biến:**
+
+* `eth_getBalance`: Đọc số dư tài khoản.
+* `eth_blockNumber`: Đọc số Block hiện tại.
+* `eth_call`: Đọc dữ liệu từ Smart Contract (Chỉ đọc, không tốn Gas, không thay đổi State).
+* `eth_sendRawTransaction`: Gửi một Transaction **đã được ký** lên mạng lưới để thay đổi State (Tốn Gas).
+
+---
+
+## CHƯƠNG 7: LỚP TRỪU TƯỢNG (PROVIDER & SIGNER)
+
+Để không phải tự tay viết các đoạn mã JSON-RPC thủ công phức tạp, các thư viện Web3 (như Ethers.js, Web3.js) cung cấp 2 đối tượng cốt lõi: **Provider** và **Signer**.
+
+### 1. Provider (Lớp kết nối & Đọc dữ liệu)
+
+* **Khái niệm:** Đối tượng đại diện cho kết nối giữa Ứng dụng và Ethereum Node.
+* **Bản chất:** Là một lớp trừu tượng (Abstraction layer) bọc bên ngoài JSON-RPC. Nó tự động chuyển đổi các hàm gọi trong JS thành JSON-RPC Request gửi đi, và bóc tách JSON-RPC Response thành JS Object để ứng dụng dễ sử dụng.
+* **Mục đích:** Chỉ dùng để **ĐỌC dữ liệu** (Đọc balance, thông tin block, lịch sử transaction, logs, events...).
+* **Các loại Provider:** HTTP, WebSocket, IPC.
+
+### 2. Signer (Lớp Xác thực & Ghi dữ liệu)
+
+* **Khái niệm:** Đối tượng đại diện cho một tài khoản sở hữu **Private Key**. Có khả năng tạo chữ ký (Sign) cho Transaction.
+* **Mục đích:** Tạo Transaction, Ký Transaction, Gửi Transaction lên mạng lưới.
+
+### 3. Phân biệt Provider và Signer (Cực kỳ quan trọng)
+
+| Tiêu chí | Provider | Signer |
+| --- | --- | --- |
+| **Chức năng chính** | Đọc dữ liệu từ Blockchain. | Ghi dữ liệu/Thay đổi State Blockchain. |
+| **Bảo mật** | Không giữ Private Key. | Nắm giữ Private Key. |
+| **Khả năng Ký** | Không thể tạo chữ ký số. | Tạo được chữ ký số (Digital Signature). |
+| **Tạo Transaction** | Không thể tạo Transaction hợp lệ để ghi dữ liệu. | Có thể tạo và ký Transaction hợp lệ. |
+
+> **Quy trình phối hợp hoàn chỉnh (Workflow):**
+> Khi ứng dụng muốn thay đổi dữ liệu:
+> 1. `Signer` tạo và dùng Private Key để ký (Sign Transaction).
+> 2. `Signer` đẩy Transaction đã ký cho `Provider`.
+> 3. `Provider` dịch nó thành JSON-RPC và gửi đến `Ethereum Node`.
+> 4. `Ethereum Node` đẩy vào mạng lưới Blockchain.
+> 
+>
+---
+
+## CHƯƠNG 7 (Tiếp theo): PHÂN LOẠI VÍ VÀ SƠ ĐỒ TỔNG KẾT
+
+### 1. Phân loại Wallet (Ví)
+
+Dựa vào khả năng kết nối mạng, Wallet được chia làm 2 loại chính:
+
+* **Hot Wallet (Ví nóng):** Là loại ví luôn được kết nối với Internet. Nó cho phép người dùng thao tác nhanh chóng và có thể tự ký giao dịch trực tiếp ngay trên ứng dụng (Ví dụ: MetaMask, Trust Wallet).
+* **Cold Wallet (Ví lạnh):** Là loại ví lưu trữ Private Key trong một thiết bị phần cứng ngoại tuyến (không kết nối Internet). Mục đích chính là cách ly Private Key khỏi môi trường mạng để đảm bảo an toàn bảo mật tuyệt đối, chống hacker đánh cắp (Ví dụ: Ledger, Trezor).
+
+### 2. Sơ đồ tổng quát luồng giao tiếp (Workflow)
+
+Dựa trên sơ đồ bạn vẽ, đây là luồng đi hoàn chỉnh từ người dùng cho đến khi dữ liệu được ghi vào Blockchain:
+
+1. **User (Người dùng)** tương tác thông qua **Wallet (Ví)**.
+2. Bên trong Wallet thực hiện hai chức năng rẽ nhánh:
+* Sử dụng **Private Key** cấp quyền cho **Signer** để ký giao dịch.
+* Sử dụng **Provider** để chuẩn bị kết nối mạng.
+
+
+3. Cả Signer (mang theo giao dịch đã ký) và Provider cùng đẩy dữ liệu qua giao thức **JSON-RPC**.
+4. JSON-RPC truyền yêu cầu đến **Ethereum Node**.
+5. Bên trong Ethereum Node, môi trường **EVM** thực thi tính toán và cập nhật vào **State Database** (Cơ sở dữ liệu trạng thái).
+6. Cuối cùng, mọi thay đổi trạng thái hợp lệ sẽ được đóng gói và ghi vĩnh viễn vào mạng lưới **Blockchain**.
+
+---
+
+## CHƯƠNG 8: SMART CONTRACT (HỢP ĐỒNG THÔNG MINH)
+
+### 1. Smart Contract là gì?
+
+* **Định nghĩa:** Là một đoạn chương trình (program) được triển khai (deploy) lên mạng lưới Blockchain. Nó sẽ tự động được thực thi bởi máy ảo EVM theo các quy tắc và điều kiện đã được lập trình sẵn từ trước.
+* **Bản chất cốt lõi:**
+* Nó chính là một chương trình chạy trên Blockchain.
+* **Tính bất biến (Immutable Program):** Một khi đã được deploy lên mạng lưới, đoạn code (Bytecode) đó không thể bị thay đổi, sửa chữa hay xóa bỏ.
+
+
+
+### 2. Đặc điểm kỹ thuật khi thực thi
+
+* **Môi trường chạy:** Smart Contract chạy bên trong EVM (Ethereum Virtual Machine) nằm trên các Ethereum Node.
+* **Không phải là một Server:** Khác với Backend truyền thống chạy liên tục 24/7 để chờ request, Smart Contract "ngủ đông" và **chỉ thức dậy thực thi** khi có một Transaction (giao dịch ghi) hoặc một lệnh `eth_call` (giao dịch đọc) gọi đến nó.
+* **Tính cô lập:** Smart Contract không thể tự gọi API ra bên ngoài (UI) và hoàn toàn **không thể truy cập Internet**. Mọi dữ liệu nó cần xử lý phải có sẵn trên Blockchain hoặc được truyền vào thông qua Transaction.
+
+### 3. Vấn đề Nâng cấp (Upgradability)
+
+Do đặc tính bất biến, sau khi deploy, Bytecode của Smart Contract là không thể sửa đổi.
+
+* **Giải pháp:** Nếu dự án muốn có khả năng nâng cấp hoặc vá lỗi code trong tương lai, lập trình viên bắt buộc phải thiết kế kiến trúc phân tầng ngay từ đầu bằng cách sử dụng **Proxy Pattern** (Tách riêng Contract chứa Dữ liệu và Contract chứa Logic).
+Được, nhưng nếu mục tiêu là **Senior Smart Contract Engineer / Web3 Backend Engineer** thì mình sẽ nâng cấp chương này lên theo đúng cách mà doanh nghiệp đào tạo intern/junior.
+
+Khác với sách, mỗi mục sẽ gồm:
+
+* Định nghĩa
+* Mục đích
+* Nguyên lý hoạt động
+* Doanh nghiệp dùng như thế nào
+* Ví dụ thực tế
+* Sai lầm của Junior
+* Best Practice
+* Phỏng vấn thường hỏi gì
+
+Đây là format mà Senior trong công ty thường hướng dẫn.
+
+---
+
+# CHƯƠNG 10 — SOLIDITY LANGUAGE (ENTERPRISE EDITION)
+
+---
+
+# Phần A. File Structure
+
+## Định nghĩa
+
+Một Smart Contract là một chương trình được triển khai lên Blockchain.
+
+Mỗi file Solidity luôn bắt đầu bằng một cấu trúc chuẩn để compiler biết cách biên dịch.
+
+```solidity
+// SPDX-License-Identifier: MIT
+
+pragma solidity ^0.8.30;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract MyToken{
+
+}
+```
+
+---
+
+## Mục đích
+
+File Structure giúp:
+
+* xác định compiler
+* xác định license
+* import dependency
+* định nghĩa Contract
+
+Tương tự như một project NodeJS.
+
+Ví dụ
+
+```
+package.json
+
+↓
+
+npm install
+
+↓
+
+import
+
+↓
+
+app.js
+```
+
+Solidity cũng giống vậy.
+
+---
+
+## Doanh nghiệp dùng như thế nào?
+
+Ví dụ dự án NFT Marketplace
+
+```
+contracts/
+
+    NFT.sol
+
+    Marketplace.sol
+
+    Escrow.sol
+
+interfaces/
+
+libraries/
+
+errors/
+
+script/
+
+test/
+```
+
+Mỗi Contract chỉ chịu một trách nhiệm.
+
+Không bao giờ viết
+
+```
+Marketplace.sol
+
+10000 dòng code
+```
+
+Senior sẽ reject PR ngay.
+
+---
+
+## Ví dụ thực tế
+
+Marketplace
+
+```
+NFT.sol
+
+↓
+
+Mint NFT
+```
+
+Marketplace.sol
+
+```
+Buy
+
+Sell
+
+Auction
+```
+
+Escrow.sol
+
+```
+Lock ETH
+
+Release ETH
+```
+
+Mỗi Contract độc lập.
+
+---
+
+## Sai lầm của Junior
+
+Viết
+
+```
+Everything.sol
+```
+
+gồm
+
+```
+Token
+
+Marketplace
+
+Payment
+
+Auction
+
+Admin
+
+Reward
+```
+
+3000 dòng.
+
+Đây là anti-pattern.
+
+---
+
+## Interview
+
+Tại sao chia nhiều Contract?
+
+Đáp án
+
+* dễ maintain
+* dễ upgrade
+* giảm rủi ro
+* SRP
+
+---
+
+# Phần B. Variables
+
+## Định nghĩa
+
+Variable là vùng lưu dữ liệu.
+
+Solidity có ba loại.
+
+```
+State
+
+Local
+
+Global
+```
+
+---
+
+## State Variable
+
+Ví dụ
+
+```solidity
+uint balance;
+```
+
+---
+
+## Nguyên lý
+
+State Variable lưu trong
+
+```
+Storage
+```
+
+tức Blockchain.
+
+Khi sửa
+
+```
+SSTORE
+```
+
+được gọi.
+
+Đây là opcode đắt nhất.
+
+---
+
+## Doanh nghiệp dùng
+
+Ví dụ
+
+ERC20
+
+```solidity
+mapping(address=>uint)
+
+balances;
+```
+
+Toàn bộ số dư đều là State Variable.
+
+---
+
+## Thực tế
+
+Ví dụ
+
+Ví A
+
+```
+100 ETH
+```
+
+Ví B
+
+```
+20 ETH
+```
+
+Tất cả đều nằm trong Storage.
+
+Không nằm trong MetaMask.
+
+MetaMask chỉ hiển thị.
+
+---
+
+## Local Variable
+
+```solidity
+uint total = a+b;
+```
+
+Nằm trong
+
+```
+Memory
+
+Stack
+```
+
+Sau khi function kết thúc
+
+↓
+
+biến mất.
+
+---
+
+## Doanh nghiệp
+
+Tính toán
+
+```
+fee
+
+discount
+
+bonus
+```
+
+đều dùng Local.
+
+Không lưu Blockchain.
+
+---
+
+## Global Variable
+
+EVM cấp sẵn.
+
+Ví dụ
+
+```
+msg.sender
+
+msg.value
+
+block.timestamp
+
+block.number
+```
+
+---
+
+## Ví dụ doanh nghiệp
+
+DEX
+
+```
+msg.sender
+```
+
+↓
+
+địa chỉ người swap.
+
+---
+
+NFT
+
+```
+block.timestamp
+```
+
+↓
+
+kiểm tra sale đã mở chưa.
+
+---
+
+DAO
+
+```
+block.number
+```
+
+↓
+
+snapshot voting.
+
+---
+
+Sai lầm của Junior
+
+Dùng
+
+```
+tx.origin
+```
+
+để authentication.
+
+Đây là lỗi bảo mật rất nổi tiếng.
+
+Enterprise gần như cấm.
+
+---
+
+# Phần C. Data Types
+
+Không chỉ là kiểu dữ liệu.
+
+Nó quyết định:
+
+* Gas
+* Storage
+* ABI
+
+---
+
+## Value Type
+
+Ví dụ
+
+```
+uint
+
+bool
+
+address
+```
+
+Copy giá trị.
+
+```
+A
+
+↓
+
+copy
+
+↓
+
+B
+```
+
+Không ảnh hưởng nhau.
+
+---
+
+## Reference Type
+
+Ví dụ
+
+```
+Array
+
+Struct
+
+Mapping
+```
+
+Thường thao tác trên vùng nhớ.
+
+Nếu dùng Storage
+
+↓
+
+có thể sửa dữ liệu gốc.
+
+---
+
+Ví dụ
+
+```
+User
+
+↓
+
+storage
+
+↓
+
+change name
+
+↓
+
+Blockchain đổi luôn
+```
+
+---
+
+Sai lầm Junior
+
+Không phân biệt
+
+```
+memory
+
+storage
+```
+
+↓
+
+Bug rất nhiều.
+
+---
+
+# Phần D. Visibility
+
+Senior cực kỳ quan tâm.
+
+---
+
+public
+
+Ai cũng gọi.
+
+Ví dụ
+
+```
+balanceOf()
+```
+
+---
+
+external
+
+Frontend gọi.
+
+Gas rẻ hơn.
+
+Enterprise ưu tiên external.
+
+---
+
+internal
+
+Contract con dùng.
+
+Ví dụ
+
+OpenZeppelin.
+
+---
+
+private
+
+Ẩn hoàn toàn.
+
+---
+
+Ví dụ doanh nghiệp
+
+Marketplace
+
+```
+_buy()
+
+↓
+
+internal
+```
+
+Chỉ contract mới gọi.
+
+Frontend không gọi được.
+
+---
+
+Sai lầm Junior
+
+Viết toàn bộ
+
+```
+public
+```
+
+Làm tăng attack surface.
+
+---
+
+# Phần E. Constructor
+
+Constructor chạy
+
+```
+1 lần
+```
+
+khi deploy.
+
+---
+
+Ví dụ
+
+```solidity
+constructor(){
+
+owner=msg.sender;
+
+}
+```
+
+---
+
+Doanh nghiệp
+
+Deploy
+
+↓
+
+constructor
+
+↓
+
+gán
+
+```
+owner
+
+admin
+
+feeReceiver
+```
+
+Sau đó
+
+không chạy nữa.
+
+---
+
+# Phần F. Immutable & Constant
+
+Đây là kỹ thuật tối ưu gas.
+
+---
+
+Constant
+
+Compile time.
+
+Ví dụ
+
+```
+MAX_SUPPLY
+```
+
+---
+
+Immutable
+
+Deploy time.
+
+Ví dụ
+
+```
+owner
+```
+
+---
+
+Thực tế
+
+DEX
+
+```
+router address
+```
+
+↓
+
+immutable.
+
+Không đổi.
+
+---
+
+Sai lầm Junior
+
+Dùng State Variable.
+
+Tốn
+
+```
+SLOAD
+```
+
+mọi lần đọc.
+
+---
+
+# Phần G. Modifier
+
+Modifier giống Middleware.
+
+NodeJS
+
+```
+JWT
+
+↓
+
+Controller
+```
+
+Solidity
+
+```
+Modifier
+
+↓
+
+Function
+```
+
+---
+
+Ví dụ
+
+```
+onlyOwner
+
+↓
+
+mint()
+```
+
+---
+
+Doanh nghiệp
+
+Một Contract có thể có
+
+```
+onlyOwner
+
+nonReentrant
+
+whenNotPaused
+```
+
+stack nhiều modifier.
+
+---
+
+# Phần H. Event
+
+Đây là phần Frontend dùng nhiều nhất.
+
+Contract không thể
+
+```
+push notification
+```
+
+cho React.
+
+Nó chỉ emit Event.
+
+React
+
+↓
+
+listen
+
+↓
+
+update UI.
+
+---
+
+Ví dụ
+
+Người dùng mua NFT.
+
+Contract
+
+```
+emit Purchase(...)
+```
+
+Frontend
+
+↓
+
+hiện
+
+```
+Purchase Success
+```
+
+---
+
+The Graph
+
+cũng đọc Event.
+
+Indexer
+
+↓
+
+Database
+
+↓
+
+API.
+
+---
+
+Sai lầm Junior
+
+Lưu lịch sử vào Storage.
+
+Sai.
+
+Enterprise
+
+↓
+
+lưu bằng Event.
+
+---
+
+# Phần I. Mapping
+
+Mapping chính là
+
+```
+HashMap
+```
+
+của Blockchain.
+
+---
+
+Ví dụ
+
+ERC20
+
+```
+mapping(address=>uint)
+
+balances;
+```
+
+---
+
+Lookup
+
+```
+O(1)
+```
+
+rất nhanh.
+
+---
+
+Sai lầm Junior
+
+Muốn
+
+```
+for
+
+mapping
+```
+
+Không được.
+
+Mapping
+
+không có
+
+```
+length
+```
+
+---
+
+Doanh nghiệp
+
+Nếu cần loop
+
+↓
+
+thêm
+
+```
+address[]
+
+users;
+```
+
+để lưu index.
+
+---
+
+# Phần J. Storage / Memory / Calldata
+
+Đây là phần khó nhất.
+
+Senior hỏi rất nhiều.
+
+---
+
+Storage
+
+```
+Blockchain
+```
+
+Ví dụ
+
+```
+balances
+```
+
+---
+
+Memory
+
+RAM.
+
+Ví dụ
+
+```
+copy User
+```
+
+↓
+
+sửa
+
+↓
+
+không ảnh hưởng Blockchain.
+
+---
+
+Calldata
+
+Read only.
+
+Frontend gửi vào.
+
+Gas rẻ nhất.
+
+---
+
+Ví dụ
+
+Upload
+
+```
+string calldata cid
+```
+
+Enterprise luôn dùng.
+
+---
+
+Sai lầm Junior
+
+Viết
+
+```
+memory
+```
+
+mọi nơi.
+
+Tốn gas.
+
+---
+
+# Phần K. ABI
+
+Đây là cầu nối
+
+Frontend
+
+↓
+
+Blockchain.
+
+---
+
+React
+
+```
+transfer(...)
+```
+
+↓
+
+ABI encode
+
+↓
+
+Selector
+
+↓
+
+EVM.
+
+---
+
+Không có ABI
+
+Frontend
+
+không biết
+
+```
+function nào
+
+parameter gì
+```
+
+---
+
+Ví dụ
+
+```
+transfer(address,uint256)
+
+↓
+
+0xa9059cbb
+```
+
+Đây là
+
+Function Selector.
+
+---
+
+# Phần L. Contract Interaction
+
+Có hai loại.
+
+---
+
+Read
+
+```
+balanceOf()
+```
+
+↓
+
+eth_call
+
+↓
+
+Không Gas.
+
+---
+
+Write
+
+```
+transfer()
+```
+
+↓
+
+eth_sendTransaction
+
+↓
+
+Sign
+
+↓
+
+Gas.
+
+---
+
+Junior hay nhầm
+
+```
+view
+
+↓
+
+cũng phải sign
+```
+
+Sai.
+
+---
+
+# Phần M. Receive & Fallback
+
+Receive
+
+↓
+
+ETH thuần.
+
+Fallback
+
+↓
+
+Sai function
+
+↓
+
+Proxy
+
+↓
+
+Delegatecall.
+
+---
+
+Doanh nghiệp
+
+Upgradeable Contract
+
+↓
+
+Fallback
+
+↓
+
+Delegatecall.
+
+---
+
+# Phần N. Gas Optimization
+
+Senior luôn nghĩ tới Gas trước khi viết code.
+
+Ví dụ:
+
+* Dùng `calldata` thay vì `memory` cho tham số chỉ đọc.
+* Dùng `immutable` và `constant` để tránh đọc `Storage`.
+* Dùng `custom error` thay cho `require("...")` để giảm kích thước bytecode.
+* Gom các biến nhỏ (`uint8`, `bool`, `address`) để **storage packing**.
+* Chỉ dùng `unchecked` khi đã chứng minh được không thể overflow.
+
+Trong audit, các công cụ như **Slither** hoặc **Foundry gas snapshot** thường chỉ ra những vị trí có thể tối ưu thêm.
+
+---
+
+# Phần O. Enterprise Coding Convention
+
+Trong doanh nghiệp, Smart Contract không chỉ cần chạy đúng mà còn phải **dễ đọc, dễ kiểm thử và dễ audit**. Một dự án chuẩn thường được tổ chức như sau:
+
+```
+contracts/
+    token/
+    marketplace/
+    escrow/
+
+interfaces/
+
+libraries/
+
+errors/
+
+events/
+
+types/
+
+script/
+
+test/
+
+deploy/
+```
+
+Mỗi thư mục có trách nhiệm riêng:
+
+* `contracts/`: Logic chính.
+* `interfaces/`: Định nghĩa API giữa các contract.
+* `libraries/`: Hàm tiện ích tái sử dụng.
+* `errors/`: Custom Error tập trung.
+* `events/`: Event dùng chung.
+* `test/`: Unit Test và Integration Test.
+* `script/`: Script deploy bằng Foundry hoặc Hardhat.
+
+Senior Review thường kiểm tra:
+
+* Có tuân thủ **Single Responsibility Principle** không?
+* Có tách Interface và Implementation không?
+* Có sử dụng OpenZeppelin thay vì tự viết lại chuẩn ERC không?
+* Có đầy đủ Event, Custom Error và NatSpec không?
+* Có viết Unit Test trước khi mở Pull Request không?
+
+---
+
+
+# CHƯƠNG 11: SOLIDITY ADVANCED (HOÀN CHỈNH)
+
+## PHẦN A — LOW-LEVEL CALL
+
+### 1. call
+
+```solidity
+(bool success, bytes memory data) = target.call(
+    abi.encodeWithSignature("transfer(address,uint256)", user, 100)
+);
+```
+
+* Có thể thay đổi state, gửi ETH, gọi bất kỳ function nào.
+* Không cần biết ABI lúc compile.
+* Enterprise hiện nay gửi ETH đều dùng `call{value: amount}("")` thay vì `transfer()`/`send()`, vì sau EIP-1884 hai hàm này thay đổi chi phí gas của `SLOAD` khiến chúng không còn đủ 2300 gas an toàn cho mọi trường hợp (dễ fail khi target là contract có logic phức tạp trong `receive()`).
+
+### 2. staticcall
+
+```solidity
+(bool success, bytes memory data) = target.staticcall(
+    abi.encodeWithSignature("balanceOf(address)", user)
+);
+```
+
+* Chỉ dùng để **đọc dữ liệu**. Nếu logic bên trong cố ghi state (`SSTORE`) → **revert ngay lập tức**.
+* Mọi lời gọi `view`/`pure` qua RPC (`eth_call`) thực chất được EVM xử lý như `staticcall`.
+* Vì tính chất tự-revert này, nếu gọi nhầm một hàm tưởng là `view` nhưng logic đích lại cố ghi state, transaction sẽ fail thay vì âm thầm sai dữ liệu — đây là một lớp bảo vệ tự nhiên.
+
+### 3. delegatecall
+
+```solidity
+(bool ok, ) = logic.delegatecall(data);
+```
+
+Chạy **code của contract B** nhưng dùng **storage, msg.sender, msg.value của contract A** (contract gọi).
+
+```
+Proxy (storage: owner, balance)
+   │ delegatecall
+   ▼
+Logic (code: function transfer())
+   │
+Logic sửa "balance" → thực chất ghi vào slot balance của Proxy
+```
+
+**So sánh (câu hỏi phỏng vấn kinh điển):**
+
+| | call | delegatecall |
+|---|---|---|
+| Code thực thi | Của B | Của B |
+| Storage sử dụng | Của B | Của A (contract gọi) |
+| msg.sender | = A | = người gọi gốc (giữ nguyên) |
+| msg.value | = A | = giữ nguyên |
+
+Ứng dụng: Upgradeable Contract, Diamond, Multicall, Plugin Architecture, Account Abstraction.
+
+## PHẦN B — STORAGE LAYOUT
+
+Solidity lưu storage theo **slot số thứ tự**, không theo tên biến:
+
+```solidity
+contract A {
+    uint a;        // slot 0
+    uint b;        // slot 1
+    address owner; // slot 2
+}
+```
+
+Nếu contract Logic mới đổi thứ tự khai báo:
+
+```solidity
+contract B {
+    address owner; // slot 0  ← LỆCH!
+    uint a;        // slot 1
+    uint b;        // slot 2
+}
+```
+
+`delegatecall` sẽ ghi sai slot → **mất/hỏng dữ liệu**. Vì vậy khi upgrade contract, bắt buộc phải kiểm tra Storage Layout khớp tuyệt đối với bản cũ (chỉ được **thêm** biến mới vào cuối, không được xoá/đổi thứ tự biến cũ).
+
+### Storage Packing
+
+```solidity
+// SAI — 3 slot
+struct UserBad {
+    uint256 id;
+    bool active;
+    uint256 balance;
+}
+
+// ĐÚNG — 2 slot (bool 1 byte gộp chung slot với biến nhỏ liền kề)
+struct UserGood {
+    uint256 id;
+    uint256 balance;
+    bool active;
+}
+```
+
+Gom các biến nhỏ (`bool`, `uint8`, `address`) đứng cạnh nhau trong struct để EVM đóng gói chung một slot 256-bit, giảm số lần `SSTORE`.
+
+## PHẦN C — PROXY PATTERN
+
+Smart Contract sau khi deploy không sửa được code. Muốn "nâng cấp" phải tách kiến trúc:
+
+```
+User → Proxy (giữ Storage, Address, ETH) → delegatecall → Logic (giữ Code)
+```
+
+### Transparent Proxy
+* Admin **không** được gọi function nghiệp vụ (business).
+* User **không** được gọi function upgrade.
+* Giải quyết **Selector Clash**: nếu Proxy có một function trùng 4-byte selector với một function trong Logic contract, EVM không biết nên chạy function nào của Proxy hay forward xuống Logic — kẻ tấn công có thể lợi dụng để chiếm quyền admin. Transparent Proxy giải quyết bằng cách tách hẳn hai nhánh gọi theo `msg.sender` (admin đi nhánh quản trị, user luôn bị forward xuống Logic).
+* OpenZeppelin dùng làm mặc định trong nhiều năm.
+
+### UUPS (Universal Upgradeable Proxy Standard)
+* Hàm `upgradeTo()` nằm **trong Logic contract**, không nằm trong Proxy.
+* Proxy cực nhẹ → gas rẻ hơn Transparent Proxy.
+* Enterprise hiện nay ưu tiên UUPS.
+
+### Beacon Proxy
+```
+Beacon (giữ địa chỉ Logic hiện tại)
+   ↑ nhiều Proxy cùng trỏ về
+Proxy 1, Proxy 2, ..., Proxy N
+```
+* Upgrade Beacon một lần → **toàn bộ** các Proxy con đổi logic đồng loạt.
+* Rất phù hợp cho NFT Collection (hàng nghìn ví mint ra hàng nghìn contract nhỏ, cần đồng bộ upgrade).
+
+## PHẦN D — EIP-1967 (Storage Slot chuẩn hoá)
+
+Quy định vị trí slot cố định cho `implementation`, `admin`, `beacon` — được tính bằng hash đặc biệt (không phải slot 0, 1, 2...):
+
+```solidity
+bytes32 constant IMPLEMENTATION_SLOT =
+    0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bb;
+```
+
+Nhờ đặt tại vị trí hash xa, slot này **không bao giờ đụng độ** với storage variable thông thường của Logic contract (vốn luôn bắt đầu từ slot 0).
+
+## PHẦN E — CREATE & CREATE2
+
+### CREATE
+```
+Address = hash(sender, nonce)
+```
+Không thể đoán trước địa chỉ trước khi deploy.
+
+### CREATE2
+```solidity
+new Contract{salt: salt}();
+```
+```
+Address = hash(0xff, sender, salt, keccak256(bytecode))
+```
+Cho phép **tính trước địa chỉ** contract sẽ được deploy. Ứng dụng: Factory Pattern, Smart Wallet (Account Abstraction — ví có địa chỉ nhận tiền trước cả khi deploy), Uniswap Pair address.
+
+## PHẦN F — ABI
+
+ABI là cầu nối giữa JavaScript và EVM. Frontend không gọi thẳng `transfer()` mà encode thành `selector + calldata`.
+
+```solidity
+abi.encode(...)              // padding đầy đủ, an toàn
+abi.encodePacked(...)        // không padding, rẻ gas hơn nhưng có nguy cơ hash collision
+abi.encodeWithSelector(...)  // encode kèm 4-byte selector chỉ định
+abi.encodeWithSignature(...) // encode kèm chuỗi signature, tự tính selector
+abi.decode(...)              // giải mã ngược
+```
+
+Multicall, Router, Proxy, Permit đều dựa trên ABI encoding.
+
+## PHẦN G — FUNCTION SELECTOR
+
+```
+transfer(address,uint256) → keccak256(...) → lấy 4 bytes đầu → 0xa9059cbb
+```
+
+EVM nhận `selector + calldata` rồi nhảy đúng vào function tương ứng — đây cũng là lý do **Function Overloading** hoạt động được: mỗi chữ ký hàm khác nhau tạo ra selector khác nhau.
+
+## PHẦN H — INLINE ASSEMBLY (YUL)
+
+```solidity
+assembly {
+    sstore(slot, value)      // ghi trực tiếp 1 slot storage
+    let value := sload(0)    // đọc trực tiếp slot 0
+    let size := extcodesize(addr)  // kiểm tra addr có phải contract không
+}
+```
+
+Dùng khi: tối ưu gas cực hạn, viết Proxy, Clone Factory, đọc storage tuỳ ý, `create2`. Framework Foundry/Hardhat đều hỗ trợ debug từng slot. **Không nên lạm dụng** — ưu tiên thư viện đã audit.
+
+## PHẦN I — ECDSA & SIGNATURE
+
+```solidity
+address signer = ecrecover(hash, v, r, s);
+```
+
+Khôi phục địa chỉ ví đã ký từ chữ ký. Ứng dụng: Permit, Meta Transaction, SIWE, Voucher, Lazy Mint, Whitelist.
+
+**Chống Replay Attack:** luôn thêm `nonce`, `deadline`, `chainId` vào dữ liệu được ký — nếu thiếu, chữ ký cũ có thể bị dùng lại trên chain khác hoặc lặp lại nhiều lần (học sâu ở Chương 12).
+
+## PHẦN J — EIP-712
+
+Cho phép ký dữ liệu có cấu trúc rõ nghĩa. MetaMask hiển thị:
+
+```
+Transfer
+100 Token
+To Alice
+```
+
+thay vì một chuỗi hash mù `0x93a8...`. Được dùng trong Permit (gasless approve ERC20), OpenSea, Uniswap, Safe Wallet.
+
+## PHẦN K — MULTICALL
+
+```solidity
+function multicall(bytes[] calldata data) external returns (bytes[] memory results) {
+    results = new bytes[](data.length);
+    for (uint i = 0; i < data.length; i++) {
+        (bool success, bytes memory result) = address(this).delegatecall(data[i]);
+        require(success, "Call failed");
+        results[i] = result;
+    }
+}
+```
+
+Gộp nhiều lời gọi (Approve → Swap → Stake) vào **1 transaction duy nhất**. Lợi ích: tiết kiệm gas, tính nguyên tử (atomic — tất cả thành công hoặc tất cả revert), UX tốt hơn.
+
+## PHẦN L — CLONE FACTORY (EIP-1167 / Minimal Proxy)
+
+Thay vì deploy 1000 contract đầy đủ (rất tốn gas), triển khai:
+
+```
+1 Logic Contract gốc
+   ↑ delegatecall
+1000 Clone (mỗi clone chỉ ~45 bytes bytecode, trỏ delegatecall về Logic)
+```
+
+Gas deploy mỗi clone cực thấp so với deploy full contract. OpenZeppelin cung cấp sẵn thư viện `Clones.sol`. Dùng nhiều trong Gnosis Safe wallet factory, NFT collection factory.
+
+## PHẦN M — DIAMOND STANDARD (EIP-2535)
+
+Giải quyết giới hạn **24KB bytecode** của một contract:
+
+```
+Diamond (Proxy chính)
+   ├── Facet A (nhóm chức năng 1)
+   ├── Facet B (nhóm chức năng 2)
+   └── Facet C (nhóm chức năng 3)
+```
+
+Cho phép hệ thống có hàng trăm function chia theo module, upgrade từng Facet riêng lẻ mà không ảnh hưởng phần còn lại.
+
+## PHẦN N — LOW-LEVEL STORAGE
+
+```solidity
+assembly {
+    let value := sload(0)   // đọc
+    sstore(0, 100)          // ghi
+}
+```
+
+Dùng khi cần truy cập slot không thông qua tên biến (ví dụ đọc storage của EIP-1967).
+
+## PHẦN O — GAS OPTIMIZATION TỔNG HỢP
+
+```solidity
+address public immutable owner;              // gán 1 lần, rẻ hơn state variable
+uint public constant MAX = 1000;              // compile-time, không tốn storage
+
+function foo(uint[] calldata arr) external {} // calldata thay vì memory
+
+for (uint i; i < n; ) {
+    // ...
+    unchecked { ++i; }                        // bỏ check overflow cho counter an toàn
+}
+
+// Cache storage — SAI (đọc storage nhiều lần)
+users[id].balance += 1;
+users[id].active = true;
+
+// ĐÚNG (đọc storage 1 lần, thao tác trên reference)
+User storage user = users[id];
+user.balance += 1;
+user.active = true;
+
+error NotOwner();                             // rẻ hơn require(string)
+
+if (cheapCondition && expensiveCondition) {}  // short-circuit: điều kiện rẻ đặt trước
+```
+
+Kết hợp với **Storage Packing** (Phần B) để tối ưu triệt để.
+
+## PHẦN P — DESIGN PATTERN TỔNG HỢP (biết tên & vai trò, triển khai chi tiết ở chương sau)
+
+| Pattern | Vai trò |
+|---|---|
+| **Factory Pattern** | Tạo hàng loạt contract con theo chuẩn (dùng CREATE2/Clone) |
+| **Registry Pattern** | Lưu và tra cứu địa chỉ các contract trong hệ thống |
+| **Router Pattern** | Định tuyến lời gọi đến đúng contract xử lý (Uniswap Router) |
+| **Proxy Pattern** | Tách Storage và Logic để nâng cấp được (đã học Phần C) |
+| **Library Pattern** | Đóng gói logic dùng chung, giảm bytecode contract chính |
+| **Pull Payment Pattern** | Người nhận tự rút tiền thay vì contract chủ động gửi — tránh DoS/Reentrancy |
+| **Diamond Pattern** | Chia nhỏ contract lớn thành nhiều Facet (đã học Phần M) |
+| **Clone Pattern** | Deploy hàng loạt bản sao nhẹ từ 1 Logic gốc (đã học Phần L) |
+| **Beacon Pattern** | Một điểm điều khiển upgrade cho nhiều Proxy (đã học Phần C) |
+| **Multicall Pattern** | Gộp nhiều lời gọi vào 1 transaction (đã học Phần K) |
+
+## PHẦN Q — DOANH NGHIỆP DÙNG NHƯ THẾ NÀO?
+
+Trong các dự án thực tế như Uniswap, Aave, Compound, OpenZeppelin, gần như toàn bộ Chương 11 xuất hiện đồng thời: Proxy giúp nâng cấp logic mà không đổi địa chỉ contract; ABI Encoding và Function Selector giúp Router gọi được nhiều contract khác nhau; `delegatecall` giúp Proxy thực thi code Logic nhưng vẫn giữ nguyên dữ liệu người dùng; CREATE2 tính trước địa chỉ Pool hoặc Smart Wallet; Multicall gộp Approve/Swap/Stake thành một giao dịch; EIP-712 và ECDSA triển khai Permit, Gasless Transaction, SIWE, Voucher, Lazy Mint. Toàn bộ kỹ thuật tối ưu gas (Storage Packing, Custom Error, Calldata, Unchecked) được áp dụng đồng loạt để giảm chi phí cho hàng triệu giao dịch trên mainnet.
+
+---
+
+# CHƯƠNG 12: SMART CONTRACT SECURITY (HOÀN CHỈNH)
+
+> **Mục tiêu chương:** Không phải học cách hack, mà học cách thiết kế Smart Contract để không bị hack.
+
+## PHẦN A — TƯ DUY BẢO MẬT
+
+### 1. Smart Contract Security là gì?
+
+Là tập hợp nguyên tắc, kỹ thuật và quy trình đảm bảo hợp đồng thông minh hoạt động đúng thiết kế, không tồn tại lỗ hổng để khai thác, bảo vệ tài sản và dữ liệu người dùng.
+
+Khác Backend truyền thống (có thể vá lỗi bằng update server/rollback DB), Smart Contract sau khi deploy gần như **bất biến**. Một lỗi nhỏ có thể khiến hàng triệu USD bị đánh cắp trong vài phút, không thể hoàn tác.
+
+**Ba mục tiêu cốt lõi:**
+- Bảo vệ tài sản (Assets Protection)
+- Đảm bảo logic đúng (Business Logic Integrity)
+- Ngăn chặn tấn công (Attack Prevention)
+
+**Nguyên lý:** Luôn giả định *mọi người dùng đều có thể là attacker*. Không có khái niệm "client đáng tin". Mọi dữ liệu truyền vào đều phải kiểm tra.
+
+```solidity
+function withdraw(uint amount) public {
+    // Nếu không kiểm tra owner → bất kỳ ai cũng rút được
+}
+```
+
+Auditor luôn giả sử `User = Hacker`, không bao giờ tin dữ liệu từ Frontend.
+
+## PHẦN B — SECURITY MINDSET
+
+### 2. Zero Trust
+
+Không tin bất kỳ input nào: User, Frontend, Oracle, Contract khác, RPC — tất cả phải verify.
+
+```solidity
+// Sai
+balance += amount;
+
+// Đúng
+require(amount > 0);
+balance += amount;
+```
+
+### 3. Fail Safe
+
+Có lỗi → revert ngay, không để contract ở trạng thái nửa đúng nửa sai.
+
+```
+Sai:  transfer token → update balance (nếu transfer fail, balance vẫn đổi)
+Đúng: check → update state → transfer → revert nếu fail
+```
+
+## PHẦN C — REENTRANCY
+
+### 4. Reentrancy Attack (cơ bản)
+
+Lỗ hổng nổi tiếng nhất lịch sử Ethereum — DAO Hack 2016, mất 3.6 triệu ETH.
+
+```solidity
+// SAI
+function withdraw() public {
+    uint amount = balances[msg.sender];
+    (bool ok,) = msg.sender.call{value: amount}("");
+    require(ok);
+    balances[msg.sender] = 0;   // update SAU external call
+}
+```
+
+Attacker lặp: `withdraw() → receive() → withdraw() → receive() → ...` rút cạn contract trước khi `balances` kịp về 0.
+
+**Sửa bằng CEI Pattern (Checks - Effects - Interactions):**
+
+```solidity
+// ĐÚNG
+function withdraw() public {
+    uint amount = balances[msg.sender];
+    require(amount > 0);          // Checks
+    balances[msg.sender] = 0;     // Effects — update TRƯỚC
+    (bool ok,) = msg.sender.call{value: amount}("");  // Interactions — cuối cùng
+    require(ok);
+}
+```
+
+**Reentrancy Guard (OpenZeppelin):**
+
+```solidity
+function withdraw() public nonReentrant {
+    // ...
+}
+```
+
+### 5. Cross-Function Reentrancy
+
+Dạng nguy hiểm hơn: attacker không reentrant vào **cùng một hàm**, mà reentrant vào **hàm khác** đang đọc chung một state chưa được cập nhật xong.
+
+```solidity
+function withdraw() public nonReentrant {
+    uint amount = balances[msg.sender];
+    balances[msg.sender] = 0;
+    (bool ok,) = msg.sender.call{value: amount}("");
+}
+
+function transfer(address to, uint amount) public {   // KHÔNG có nonReentrant
+    require(balances[msg.sender] >= amount);
+    balances[msg.sender] -= amount;
+    balances[to] += amount;
+}
+```
+
+Nếu `withdraw()` và `transfer()` không dùng **chung một guard**, attacker có thể reentrant từ `withdraw()` sang `transfer()` để khai thác state trung gian. **Nguyên tắc:** mọi hàm cùng thao tác trên state nhạy cảm phải chia sẻ chung `nonReentrant` guard, không chỉ riêng lẻ từng hàm.
+
+### 6. Read-Only Reentrancy
+
+Dạng mới hơn (nổi tiếng qua vụ Curve Finance 2023). Khác với reentrancy cổ điển, dạng này **không sửa state của chính contract bị tấn công**, mà khiến **một contract khác** đọc giá trị `view` trong lúc state đang ở trạng thái trung gian (chưa cập nhật xong) rồi ra quyết định sai.
+
+```
+Contract A (bị reentrant, đang giữa transaction) → state tạm thời sai
+Contract B gọi view function của A → đọc giá trị sai → tính toán sai (VD: giá LP token bị lệch)
+```
+
+Nguy hiểm vì CEI Pattern cổ điển **không tự động chống được** — vì hàm `view` không ghi state nên tưởng "an toàn", nhưng dữ liệu nó trả về có thể sai trong lúc contract khác đang ở giữa một reentrant call. Giải pháp: dùng `nonReentrant` cho cả các hàm `view` quan trọng (dạng "read-only reentrancy lock"), hoặc không tin tưởng giá đọc trực tiếp từ AMM pool trong cùng transaction.
+
+## PHẦN D — INTEGER OVERFLOW
+
+Trước Solidity 0.8: `255 + 1 → 0` (overflow, không revert). Từ 0.8 trở đi, compiler tự động check.
+
+```solidity
+unchecked {
+    ++i;   // tắt check khi chắc chắn an toàn (VD: loop counter)
+}
+```
+
+## PHẦN E — ACCESS CONTROL
+
+```solidity
+// Sai — ai cũng gọi được
+function mint(address to, uint amount) public { ... }
+
+// Đúng
+function mint(address to, uint amount) public onlyOwner { ... }
+```
+
+Enterprise dùng `Ownable`, `AccessControl`, Role Based Access (`ADMIN`, `MINTER`, `PAUSER`, `UPGRADER`).
+
+### tx.origin vs msg.sender
+
+```solidity
+// SAI — dễ bị phishing
+require(tx.origin == owner);
+
+// ĐÚNG
+require(msg.sender == owner);
+```
+
+`tx.origin` luôn là địa chỉ khởi tạo transaction gốc, kể cả khi user bị lừa gọi qua một contract trung gian độc hại. Nếu access control dùng `tx.origin`, attacker chỉ cần dụ owner tương tác với contract phishing — contract đó gọi tiếp vào contract thật, `tx.origin` vẫn là owner thật nhưng `msg.sender` (contract phishing) mới là kẻ thực sự gọi. Luôn dùng `msg.sender` cho access control.
+
+## PHẦN F — FRONT RUNNING
+
+Mempool công khai — attacker thấy transaction, gửi transaction gas cao hơn để được xử lý trước.
+
+```
+Alice Swap → Bob nhìn thấy → copy giao dịch, gas cao hơn → Bob lời trước Alice
+```
+
+**Giải pháp:** Commit-Reveal, Deadline, Slippage, Private Mempool, Flashbots.
+
+## PHẦN G — FLASH LOAN ATTACK
+
+Vay không thế chấp, với điều kiện: vay → dùng → trả, tất cả trong **1 transaction**.
+
+```
+Flash Loan → pump price → Oracle đọc giá sai → vay nhiều → trả loan → lời
+```
+
+**Phòng tránh:** TWAP Oracle, Chainlink, Limit, Multiple Oracle.
+
+## PHẦN H — ORACLE MANIPULATION
+
+Nếu Oracle chỉ lấy giá từ 1 DEX, attacker pump giá → Oracle đọc sai → toàn bộ protocol sai.
+
+Enterprise **không dùng Spot Price**, dùng **TWAP**, **Chainlink**, **Median Oracle**.
+
+## PHẦN I — SIGNATURE REPLAY
+
+Nếu message ký (VD: "Approve 100 token") không có nonce, attacker gửi lại chữ ký cũ → approve nhiều lần.
+
+**Giải pháp:** luôn thêm `nonce`, `deadline`, `chainId` vào dữ liệu ký (kết hợp EIP-712 đã học ở Chương 11).
+
+## PHẦN J — DOS ATTACK
+
+```solidity
+for (uint i = 0; i < users.length; i++) { ... }  // users.length = 100,000 → Out Of Gas → contract chết
+```
+
+Enterprise không loop qua mapping/array không giới hạn kích thước.
+
+## PHẦN K — TIMESTAMP MANIPULATION
+
+```solidity
+if (block.timestamp == deadline) { ... }  // SAI — Miner có thể chỉnh vài giây
+```
+
+Không dùng `block.timestamp` để random hoặc so sánh chính xác tuyệt đối.
+
+## PHẦN L — RANDOMNESS
+
+```solidity
+// SAI — có thể dự đoán/thao túng
+keccak256(abi.encodePacked(block.timestamp, msg.sender));
+
+// ĐÚNG
+// Chainlink VRF
+```
+
+## PHẦN M — SELFDESTRUCT
+
+Không dùng trong thiết kế mới. Sau Cancun đã deprecated (không còn xoá bytecode như trước).
+
+## PHẦN N — DENIAL OF SERVICE (Push Payment)
+
+```solidity
+// SAI — 1 user revert khiến toàn bộ vòng lặp payment fail
+for (uint i = 0; i < recipients.length; i++) {
+    payable(recipients[i]).transfer(amount);
+}
+```
+
+Enterprise dùng **Pull Payment**: `withdraw()` — người nhận tự rút, tránh 1 địa chỉ lỗi làm sập cả hệ thống.
+
+## PHẦN O — PULL OVER PUSH
+
+```
+Sai:  contract chủ động gửi tiền cho user
+Đúng: user tự gọi withdraw() để rút
+```
+
+OpenZeppelin `Escrow`, `PaymentSplitter` đều theo pattern này.
+
+## PHẦN P — CHECKS EFFECTS INTERACTIONS (Nguyên tắc vàng)
+
+```
+Validate → Update State → External Call
+```
+
+95% giao thức DeFi tuân theo CEI.
+
+## PHẦN Q — APPROVAL RACE CONDITION (ERC20)
+
+Lỗ hổng cổ điển của `approve()`:
+
+```solidity
+// Alice approve Bob 100 token
+// Alice muốn đổi allowance xuống 50 → gọi approve(bob, 50)
+// Bob front-run: dùng hết 100 token cũ TRƯỚC khi tx mới được confirm
+// Sau đó approve(bob, 50) confirm → Bob lại dùng thêm 50 → tổng Bob lấy được 150
+```
+
+**Giải pháp:** dùng `increaseAllowance()`/`decreaseAllowance()` (cộng/trừ tương đối thay vì set tuyệt đối), hoặc yêu cầu set allowance về `0` trước khi set giá trị mới.
+
+## PHẦN R — DELEGATECALL INJECTION
+
+Khác với rủi ro Storage Layout mismatch (Chương 11), đây là rủi ro do **không xác thực target** trước khi `delegatecall`:
+
+```solidity
+// SAI — target do người dùng cung cấp tuỳ ý
+function execute(address target, bytes calldata data) public {
+    target.delegatecall(data);   // attacker truyền target độc hại
+}
+```
+
+Nếu `target` không được kiểm soát/whitelist, attacker có thể trỏ đến contract độc hại và thực thi code tuỳ ý **với toàn bộ storage của contract bạn** — có thể chiếm quyền owner, rút hết tài sản. Luôn whitelist địa chỉ được phép `delegatecall` đến.
+
+## PHẦN S — GRIEFING ATTACK
+
+Khác DoS thông thường, Griefing là tấn công mà attacker **chấp nhận chịu thiệt hại nhỏ** chỉ để phá hỏng trải nghiệm hoặc gây tốn gas cho người khác — không nhằm trục lợi trực tiếp.
+
+Ví dụ: cố tình làm cho một hàm callback luôn revert để khoá luồng xử lý chung (VD: NFT marketplace có logic "hoàn tiền cho bidder cũ" — attacker đặt bid bằng một contract cố tình revert khi nhận ETH, khiến không ai outbid được nữa). Giải pháp: kết hợp Pull Payment (Phần O) — không ép hoàn tiền ngay, để nạn nhân tự rút.
+
+## PHẦN T — FIRST DEPOSITOR / INFLATION ATTACK (Vault/ERC4626)
+
+Xảy ra với các Vault tính share theo tỷ lệ `assets/shares`:
+
+```
+1. Attacker là depositor đầu tiên: deposit 1 wei → nhận 1 share
+2. Attacker donate (transfer thẳng, không qua deposit()) 1000 ETH vào vault
+3. Tỷ lệ share bị thổi phồng cực lớn: 1 share = 1000 ETH
+4. Nạn nhân deposit 500 ETH sau đó → share tính ra bị làm tròn về 0 → mất trắng
+```
+
+**Phòng tránh:** yêu cầu minimum deposit ban đầu (dead shares), hoặc mint một lượng share "ảo" khoá vĩnh viễn ngay khi khởi tạo vault (kỹ thuật OpenZeppelin dùng trong `ERC4626` chuẩn mới). Cần nắm trước khi học ERC4626 ở Chương 14.
+
+## PHẦN U — PAUSABLE
+
+Nếu protocol bị hack → Pause → ngăn giao dịch tiếp diễn.
+
+```solidity
+import "@openzeppelin/contracts/security/Pausable.sol";
+```
+
+## PHẦN V — TIMELOCK
+
+Admin không execute ngay — có delay (VD: 24h) để community xem xét trước khi thực thi. DAO rất ưa dùng.
+
+## PHẦN W — MULTISIG
+
+Không để 1 người giữ private key duy nhất. Ví dụ `3/5`: cần 3/5 chữ ký mới execute. **Safe Wallet** là chuẩn công nghiệp.
+
+## PHẦN X — RATE LIMIT
+
+```
+withdraw 1000 ETH → giới hạn còn 100 ETH/ngày → giảm thiệt hại nếu bị khai thác
+```
+
+## PHẦN Y — CIRCUIT BREAKER
+
+Phát hiện bất thường → Pause → Emergency Withdraw → Upgrade.
+
+## PHẦN Z — AUDIT PROCESS
+
+Quy trình chuẩn doanh nghiệp trước khi lên mainnet:
+
+1. **Unit Test** — kiểm tra từng hàm riêng lẻ.
+2. **Integration Test** — đảm bảo các contract tương tác đúng.
+3. **Fuzz Testing** — sinh hàng nghìn/triệu bộ dữ liệu ngẫu nhiên tìm trường hợp biên.
+4. **Invariant Testing** — kiểm tra thuộc tính bất biến (VD: tổng cung token không đổi ngoài mint/burn).
+5. **Audit chuyên nghiệp** — OpenZeppelin, Trail of Bits, ConsenSys Diligence.
+
+## PHẦN AA — CÔNG CỤ SECURITY
+
+| Công cụ | Mục đích | Lệnh mẫu |
+|---|---|---|
+| Slither | Static Analysis | `slither ./contracts/MyContract.sol` |
+| Mythril | Symbolic Execution | `myth analyze ./contracts/MyContract.sol` |
+| Echidna | Fuzz Testing | `echidna ./contracts/MyContract.sol --contract MyContract` |
+| Foundry Fuzz | Property Testing | `forge test --fuzz-runs 10000` |
+| Foundry Invariant | Invariant Testing | `forge test --match-contract InvariantTest` |
+| Tenderly | Debug Transaction | (dashboard, không CLI) |
+| OpenZeppelin Defender | Quản lý Upgrade & Monitor | (dashboard/SDK) |
+
+## PHẦN AB — CHECKLIST SECURITY TRƯỚC KHI DEPLOY
+
+- Mọi external call đã tuân theo CEI Pattern chưa?
+- Mọi hàm nhạy cảm đã có Access Control phù hợp (dùng `msg.sender`, không dùng `tx.origin`) chưa?
+- Các hàm liên quan có chia sẻ chung `nonReentrant` guard để chống Cross-Function Reentrancy chưa?
+- Các hàm `view` quan trọng có nguy cơ Read-Only Reentrancy chưa được xử lý?
+- Chữ ký off-chain đã có `nonce`, `chainId`, `deadline` chưa?
+- Vòng lặp có nguy cơ Out Of Gas đã loại bỏ/giới hạn chưa?
+- Oracle dùng Chainlink/TWAP thay vì Spot Price chưa?
+- Gửi ETH đã chuyển sang `call` thay vì `transfer`/`send` chưa?
+- `delegatecall` đến địa chỉ có được whitelist/xác thực chưa?
+- `approve()` ERC20 có dùng `increase/decreaseAllowance` để tránh race condition chưa?
+- Vault/ERC4626 (nếu có) đã chống Inflation Attack (dead shares) chưa?
+- Contract upgradeable đã kiểm tra Storage Layout chưa?
+- Đã qua Unit/Fuzz/Invariant Test và ít nhất 1 vòng Audit độc lập chưa?
+
+## PHẦN AC — DOANH NGHIỆP ÁP DỤNG NHƯ THẾ NÀO?
+
+Trong các giao thức DeFi lớn như Aave, Compound, Uniswap, bảo mật là nguyên tắc xuyên suốt toàn bộ vòng đời phát triển, không chỉ là bước kiểm tra cuối. Mọi hợp đồng áp dụng CEI Pattern, `ReentrancyGuard` (bao gồm cả với các hàm liên quan để chống cross-function/read-only reentrancy), phân quyền bằng `AccessControl`, triển khai `Pausable` và `Timelock` cho tình huống khẩn cấp, kết hợp Oracle đáng tin cậy như Chainlink. Trước mỗi release, code được kiểm thử bằng Unit/Fuzz/Invariant Test, phân tích tĩnh bằng Slither, trước khi gửi Audit độc lập.
+
+---
+
+
+
+
+thì **Chương 13 chính là chuẩn token (Token Standards)**.
+
+Đây là chương mà gần như **100% dự án Web3 đều sử dụng**.
+
+* ERC20 → Token (USDT, USDC, UNI...)
+* ERC721 → NFT
+* ERC1155 → GameFi
+* ERC4626 → Vault
+* ERC2612 → Permit
+* ERC777 → Advanced Token
+* ERC2981 → Royalty NFT
+
+Đây cũng là chương phỏng vấn hỏi cực nhiều.
+
+---
+
+# CHƯƠNG 13 — TOKEN STANDARDS (ENTERPRISE)
+
+---
+
+# PHẦN A — TOKEN STANDARD LÀ GÌ?
+
+## 1. Định nghĩa
+
+Token Standard là một tập hợp các quy tắc (Rules), giao diện (Interface) và hành vi (Behavior) quy định cách một Smart Contract Token phải được xây dựng để có thể tương thích với toàn bộ hệ sinh thái Ethereum.
+
+Nói cách khác, Token Standard giống như một "hợp đồng" giữa Smart Contract và các ứng dụng bên ngoài. Nếu một Token tuân thủ đúng tiêu chuẩn, mọi ví (Wallet), sàn giao dịch (DEX/CEX), Marketplace hay giao thức DeFi đều có thể tương tác với nó mà không cần viết mã riêng cho từng Token.
+
+Ví dụ, MetaMask không biết Token USDT hay USDC được viết như thế nào. Nó chỉ biết rằng cả hai đều tuân theo chuẩn ERC-20, vì vậy MetaMask có thể gọi các hàm như `balanceOf()`, `transfer()` hoặc `approve()` để hiển thị số dư và thực hiện giao dịch.
+
+---
+
+## Mục đích
+
+Token Standard giải quyết vấn đề tương thích (Compatibility) giữa các Smart Contract. Nếu mỗi dự án tự định nghĩa các hàm khác nhau để chuyển Token hoặc đọc số dư, toàn bộ hệ sinh thái sẽ không thể hoạt động cùng nhau. Nhờ có tiêu chuẩn chung, một DEX như Uniswap có thể Swap hàng nghìn Token khác nhau mà không cần biết chi tiết implementation bên trong của từng Token.
+
+---
+
+## Doanh nghiệp sử dụng
+
+Hầu hết các dự án Web3 đều kế thừa trực tiếp từ thư viện OpenZeppelin thay vì tự viết lại Token Standard. Điều này giúp giảm rủi ro bảo mật, tiết kiệm thời gian phát triển và đảm bảo khả năng tương thích với toàn bộ hệ sinh thái Ethereum.
+
+---
+
+# PHẦN B — ERC (ETHEREUM REQUEST FOR COMMENTS)
+
+---
+
+## ERC là gì?
+
+ERC (Ethereum Request for Comments) là quy trình đề xuất các tiêu chuẩn kỹ thuật cho Ethereum. Một ERC có thể mô tả giao diện của Token, chuẩn ví, giao thức DeFi hoặc bất kỳ quy ước nào được cộng đồng Ethereum thống nhất.
+
+Sau khi được chấp thuận và triển khai rộng rãi, nhiều ERC trở thành tiêu chuẩn chính thức (Standard).
+
+---
+
+## Một số ERC phổ biến
+
+| Chuẩn   | Mục đích            |
+| ------- | ------------------- |
+| ERC20   | Fungible Token      |
+| ERC721  | NFT                 |
+| ERC1155 | Multi Token         |
+| ERC777  | Token nâng cao      |
+| ERC2612 | Permit              |
+| ERC4626 | Vault Standard      |
+| ERC2981 | NFT Royalty         |
+| ERC165  | Interface Detection |
+
+---
+
+# PHẦN C — ERC20
+
+---
+
+## ERC20 là gì?
+
+ERC20 là tiêu chuẩn dành cho Fungible Token (Token có thể thay thế).
+
+Một Token ERC20 có giá trị như nhau.
+
+Ví dụ
+
+```
+1 ETH
+
+=
+
+1 ETH
+```
+
+```
+1 USDT
+
+=
+
+1 USDT
+```
+
+Không có Token nào khác biệt.
+
+---
+
+## Interface
+
+```solidity
+interface IERC20 {
+
+function totalSupply() external view returns(uint);
+
+function balanceOf(address account) external view returns(uint);
+
+function transfer(address to,uint amount) external returns(bool);
+
+function allowance(address owner,address spender)
+
+external
+
+view
+
+returns(uint);
+
+function approve(address spender,uint amount)
+
+external
+
+returns(bool);
+
+function transferFrom(address from,address to,uint amount)
+
+external
+
+returns(bool);
+
+}
+```
+
+Đây là 6 function bắt buộc.
+
+---
+
+# totalSupply()
+
+Tổng số Token đang tồn tại.
+
+Ví dụ
+
+```
+1,000,000 USDT
+```
+
+---
+
+# balanceOf()
+
+Đọc số dư.
+
+```solidity
+balanceOf(user)
+```
+
+↓
+
+```
+500 USDT
+```
+
+---
+
+# transfer()
+
+Chuyển Token.
+
+```solidity
+transfer(
+alice,
+100
+)
+```
+
+↓
+
+Alice nhận 100 Token.
+
+---
+
+# approve()
+
+Cho phép contract khác
+
+được tiêu Token.
+
+```solidity
+approve(
+uniswap,
+1000
+)
+```
+
+↓
+
+Uniswap
+
+được phép tiêu
+
+1000 Token.
+
+---
+
+# allowance()
+
+Đọc quyền được cấp.
+
+```
+Alice
+
+↓
+
+Approve
+
+↓
+
+Uniswap
+
+↓
+
+1000
+```
+
+---
+
+# transferFrom()
+
+Contract
+
+tiêu Token
+
+thay user.
+
+```
+Alice
+
+↓
+
+Approve
+
+↓
+
+Uniswap
+
+↓
+
+transferFrom()
+
+↓
+
+Swap
+```
+
+---
+
+Đây là cơ chế quan trọng nhất của ERC20.
+
+---
+
+# Event
+
+```solidity
+event Transfer(...)
+
+event Approval(...)
+```
+
+Frontend
+
+luôn nghe
+
+Event
+
+để update UI.
+
+---
+
+# Flow ERC20
+
+```
+Alice
+
+↓
+
+approve()
+
+↓
+
+Allowance
+
+↓
+
+Uniswap
+
+↓
+
+transferFrom()
+
+↓
+
+Pool
+```
+
+---
+
+# Trong doanh nghiệp
+
+95%
+
+DeFi
+
+đều dùng
+
+```
+approve()
+
++
+
+transferFrom()
+```
+
+---
+
+# PHẦN D — DECIMALS
+
+ERC20
+
+không có số thực.
+
+Ví dụ
+
+USDT
+
+6 decimals
+
+```
+1 USDT
+
+=
+
+1000000
+```
+
+ETH
+
+18 decimals
+
+```
+1 ETH
+
+=
+
+1000000000000000000
+```
+
+---
+
+Frontend
+
+luôn dùng
+
+```
+formatUnits()
+
+parseUnits()
+```
+
+---
+
+# PHẦN E — ERC20 EXTENSIONS
+
+---
+
+## Mintable
+
+```solidity
+mint()
+```
+
+Tạo thêm Token.
+
+---
+
+## Burnable
+
+```solidity
+burn()
+```
+
+Đốt Token.
+
+---
+
+## Pausable
+
+Dừng chuyển Token.
+
+---
+
+## Snapshot
+
+Chụp số dư.
+
+DAO
+
+thường dùng.
+
+---
+
+## Capped
+
+Giới hạn Supply.
+
+---
+
+## Votes
+
+Governance.
+
+---
+
+OpenZeppelin
+
+đã có sẵn.
+
+---
+
+# PHẦN F — ERC2612 (PERMIT)
+
+---
+
+Đây là tiêu chuẩn cực kỳ quan trọng.
+
+Không cần
+
+```
+approve()
+```
+
+↓
+
+User
+
+chỉ cần
+
+```
+Sign
+```
+
+↓
+
+Contract
+
+verify chữ ký.
+
+↓
+
+Approve.
+
+---
+
+Ưu điểm
+
+* ít transaction
+* gasless
+* UX tốt
+
+---
+
+Uniswap
+
+Aave
+
+Curve
+
+đều dùng.
+
+---
+
+# PHẦN G — ERC721
+
+---
+
+ERC721
+
+=
+
+NFT.
+
+---
+
+Khác ERC20.
+
+```
+Token #1
+
+≠
+
+Token #2
+```
+
+Mỗi NFT
+
+duy nhất.
+
+---
+
+Function
+
+```
+ownerOf()
+
+safeTransferFrom()
+
+tokenURI()
+
+approve()
+
+setApprovalForAll()
+```
+
+---
+
+Ví dụ
+
+```
+CryptoPunk
+
+#100
+
+```
+
+không giống
+
+```
+CryptoPunk
+
+#101
+```
+
+---
+
+# tokenURI
+
+Trả về
+
+Metadata.
+
+```
+https://....
+
+↓
+
+JSON
+
+↓
+
+Image
+
+↓
+
+Trait
+```
+
+---
+
+# safeTransferFrom()
+
+Kiểm tra
+
+receiver
+
+có hỗ trợ NFT
+
+hay không.
+
+An toàn hơn
+
+transferFrom().
+
+---
+
+# ApprovalForAll
+
+OpenSea
+
+yêu cầu.
+
+---
+
+# PHẦN H — ERC1155
+
+---
+
+Một contract
+
+quản lý
+
+nhiều loại Token.
+
+Ví dụ
+
+Game.
+
+```
+Sword
+
+id=1
+
+Shield
+
+id=2
+
+Potion
+
+id=3
+```
+
+Không cần
+
+3 contract.
+
+---
+
+Có thể
+
+Fungible
+
+*
+
+NFT
+
+trong cùng contract.
+
+---
+
+Gas
+
+rẻ hơn ERC721.
+
+---
+
+# PHẦN I — ERC777
+
+ERC20
+
+phiên bản nâng cao.
+
+Có
+
+Hooks.
+
+```
+tokensReceived()
+```
+
+Tự động callback.
+
+Hiện ít dùng.
+
+---
+
+# PHẦN J — ERC4626
+
+Vault Standard.
+
+DeFi
+
+rất thích.
+
+Ví dụ
+
+Yearn
+
+Aave
+
+Lido
+
+Restaking.
+
+---
+
+Function
+
+```
+deposit()
+
+withdraw()
+
+previewDeposit()
+
+previewRedeem()
+```
+
+---
+
+# PHẦN K — ERC2981
+
+NFT Royalty.
+
+Ví dụ
+
+```
+Royalty
+
+=
+
+5%
+```
+
+↓
+
+Mỗi lần bán
+
+↓
+
+Creator
+
+nhận tiền.
+
+---
+
+OpenSea
+
+LooksRare
+
+Blur
+
+đều hỗ trợ.
+
+---
+
+# PHẦN L — ERC165
+
+Interface Detection.
+
+```solidity
+supportsInterface(...)
+```
+
+Để biết
+
+contract
+
+có hỗ trợ
+
+ERC721
+
+không.
+
+---
+
+# PHẦN M — OPENZEPPELIN
+
+Enterprise
+
+không tự code.
+
+```solidity
+import
+
+ERC20
+
+ERC721
+
+ERC1155
+
+Ownable
+
+AccessControl
+
+Pausable
+```
+
+↓
+
+Audit sẵn.
+
+↓
+
+Ít bug.
+
+---
+
+# PHẦN N — DOANH NGHIỆP THIẾT KẾ TOKEN NHƯ THẾ NÀO?
+
+Một dự án thực tế hiếm khi chỉ kế thừa duy nhất `ERC20`. Thông thường một Token sẽ kết hợp nhiều extension của OpenZeppelin để đáp ứng yêu cầu nghiệp vụ. Chẳng hạn, một Governance Token có thể kế thừa `ERC20`, `ERC20Permit`, `ERC20Votes`, `AccessControl` và `Pausable`. Điều này cho phép Token vừa hỗ trợ bỏ phiếu quản trị, vừa cho phép người dùng ký Permit để tiết kiệm một giao dịch `approve()`, đồng thời dự án có thể tạm dừng việc chuyển Token trong trường hợp khẩn cấp.
+
+Đối với NFT Marketplace, Smart Contract thường kế thừa `ERC721`, `ERC721URIStorage`, `ERC2981` và `Ownable`. `ERC721URIStorage` giúp lưu metadata của NFT, trong khi `ERC2981` đảm bảo tác giả luôn nhận được Royalty mỗi khi NFT được bán lại trên Marketplace hỗ trợ chuẩn này.
+
+Trong lĩnh vực GameFi, phần lớn dự án lựa chọn `ERC1155` thay vì triển khai hàng chục contract ERC721 riêng lẻ. Một contract ERC1155 có thể quản lý đồng thời vật phẩm tiêu hao (Potion), tài nguyên (Gold), trang bị (Sword) và NFT hiếm (Legendary Sword), giúp giảm đáng kể chi phí triển khai và gas khi giao dịch.
+
+---
+
+# PHẦN O — SO SÁNH CÁC TOKEN STANDARD
+
+| Tiêu chuẩn | Có thể thay thế | Đặc điểm                 | Ứng dụng phổ biến                     |
+| ---------- | --------------- | ------------------------ | ------------------------------------- |
+| ERC20      | Có              | Fungible Token           | Stablecoin, Governance, Utility Token |
+| ERC721     | Không           | Mỗi Token là duy nhất    | NFT Art, PFP, Land                    |
+| ERC1155    | Cả hai          | Multi Token              | GameFi, Metaverse                     |
+| ERC777     | Có              | Hooks, callback          | Ít dùng                               |
+| ERC2612    | Có              | Permit (Gasless Approve) | DeFi                                  |
+| ERC4626    | Có              | Vault Standard           | Yield Farming, Staking                |
+| ERC2981    | NFT             | Royalty                  | NFT Marketplace                       |
+
+---
+
+# PHẦN P — CÂU HỎI PHỎNG VẤN
+
+**1. Tại sao DEX cần `approve()` trước khi `swap()`?**
+
+Vì Token nằm trong ví người dùng. Smart Contract không thể tự ý chuyển Token của người khác. Người dùng phải cấp quyền thông qua `approve()`, sau đó DEX mới có thể sử dụng `transferFrom()` để chuyển Token vào Pool.
+
+---
+
+**2. Tại sao ERC20 không dùng số thực?**
+
+EVM chỉ hỗ trợ số nguyên (`uint`). Khái niệm số thập phân chỉ là quy ước hiển thị thông qua `decimals`.
+
+---
+
+**3. Khi nào nên dùng ERC721 và khi nào dùng ERC1155?**
+
+ERC721 phù hợp với tài sản độc nhất như tranh NFT hoặc bất động sản số. ERC1155 phù hợp với GameFi hoặc hệ thống cần quản lý nhiều loại tài sản trong cùng một contract để tối ưu gas.
+
+---
+
+**4. Permit (ERC2612) mang lại lợi ích gì?**
+
+Permit cho phép người dùng ký off-chain thay vì gửi transaction `approve()`. Điều này giảm một giao dịch, tiết kiệm gas và cải thiện trải nghiệm người dùng.
+
+---
+# CHƯƠNG 13: TOKEN STANDARDS (HOÀN CHỈNH)
+
+## PHẦN A — TOKEN STANDARD LÀ GÌ?
+
+### 1. Định nghĩa
+
+Token Standard là tập hợp quy tắc, giao diện (Interface) và hành vi quy định cách một Smart Contract Token phải được xây dựng để tương thích với toàn bộ hệ sinh thái Ethereum. Nó giống một "hợp đồng" giữa Smart Contract và ứng dụng bên ngoài — MetaMask không cần biết USDT hay USDC viết thế nào, chỉ cần biết cả hai tuân theo ERC-20 để gọi `balanceOf()`, `transfer()`, `approve()`.
+
+**Mục đích:** giải quyết vấn đề tương thích (Compatibility). Nhờ chuẩn chung, Uniswap có thể Swap hàng nghìn Token khác nhau mà không cần biết implementation bên trong từng Token.
+
+**Doanh nghiệp:** hầu hết dự án kế thừa trực tiếp từ OpenZeppelin thay vì tự viết lại — giảm rủi ro bảo mật, tiết kiệm thời gian, đảm bảo tương thích.
+
+## PHẦN B — ERC (ETHEREUM REQUEST FOR COMMENTS)
+
+| Chuẩn | Mục đích |
+|---|---|
+| ERC20 | Fungible Token |
+| ERC721 | NFT |
+| ERC1155 | Multi Token |
+| ERC777 | Token nâng cao (có hook) |
+| ERC2612 | Permit |
+| ERC4626 | Vault Standard |
+| ERC2981 | NFT Royalty |
+| ERC165 | Interface Detection |
+
+## PHẦN C — ERC20
+
+### 1. Interface bắt buộc
+
+```solidity
+interface IERC20 {
+    function totalSupply() external view returns (uint);
+    function balanceOf(address account) external view returns (uint);
+    function transfer(address to, uint amount) external returns (bool);
+    function allowance(address owner, address spender) external view returns (uint);
+    function approve(address spender, uint amount) external returns (bool);
+    function transferFrom(address from, address to, uint amount) external returns (bool);
+
+    event Transfer(address indexed from, address indexed to, uint value);
+    event Approval(address indexed owner, address indexed spender, uint value);
+}
+```
+
+* `totalSupply()` — tổng token đang tồn tại.
+* `balanceOf()` — đọc số dư.
+* `transfer()` — chuyển token trực tiếp.
+* `approve()` — cấp quyền cho contract khác tiêu token thay mình.
+* `allowance()` — đọc quyền đã cấp.
+* `transferFrom()` — contract tiêu token thay user (Uniswap dùng để kéo token vào Pool).
+
+### 2. Ví dụ thực tế bằng OpenZeppelin
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+contract MyToken is ERC20, Ownable {
+    constructor(uint256 initialSupply)
+        ERC20("MyToken", "MTK")
+        Ownable(msg.sender)
+    {
+        _mint(msg.sender, initialSupply * 10 ** decimals());
+    }
+
+    function mint(address to, uint256 amount) external onlyOwner {
+        _mint(to, amount);
+    }
+}
+```
+
+Chỉ cần kế thừa `ERC20`, toàn bộ 6 hàm bắt buộc + event đã có sẵn, đã audit.
+
+### 3. Flow ERC20 trong DeFi
+
+```
+Alice → approve(uniswap, 1000) → Allowance ghi nhận
+Uniswap → transferFrom(alice, pool, 1000) → Swap thực thi
+```
+
+95% giao thức DeFi dùng cặp `approve()` + `transferFrom()`.
+
+### 4. Infinite Approval Risk
+
+```solidity
+token.approve(spender, type(uint256).max);  // phổ biến để tránh approve nhiều lần
+```
+
+Rủi ro: nếu `spender` (thường là 1 contract DeFi) bị hack hoặc có lỗ hổng, toàn bộ số token đã approve vô hạn có thể bị rút sạch ngay lập tức — đây là nguyên nhân của nhiều vụ mất ví lớn (không phải lỗi token, mà lỗi UX approve). Khuyến nghị: approve đúng số lượng cần dùng, hoặc dùng `Permit` (Phần F) để tránh phải giữ allowance thường trực, hoặc định kỳ revoke approval qua công cụ như Revoke.cash.
+
+## PHẦN D — DECIMALS
+
+EVM chỉ có số nguyên, không có số thực. `decimals` chỉ là quy ước hiển thị.
+
+```
+USDT: 6 decimals  → 1 USDT = 1000000
+ETH:  18 decimals → 1 ETH  = 1000000000000000000
+```
+
+Frontend luôn dùng `formatUnits()` / `parseUnits()` (ethers.js/viem) để convert qua lại.
+
+## PHẦN E — ERC20 EXTENSIONS
+
+| Extension | Chức năng |
+|---|---|
+| Mintable | `mint()` tạo thêm token |
+| Burnable | `burn()` đốt token |
+| Pausable | dừng chuyển token toàn cục |
+| Snapshot | chụp số dư tại 1 thời điểm (DAO voting) |
+| Capped | giới hạn tổng supply |
+| Votes | governance / delegate voting power |
+
+```solidity
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Pausable.sol";
+
+contract GovToken is ERC20, ERC20Burnable, ERC20Pausable, Ownable {
+    constructor() ERC20("GovToken", "GOV") Ownable(msg.sender) {}
+
+    function pause() external onlyOwner { _pause(); }
+    function unpause() external onlyOwner { _unpause(); }
+}
+```
+
+## PHẦN F — ERC2612 (PERMIT)
+
+Cho phép user **ký off-chain (gasless)** thay vì gửi transaction `approve()` riêng.
+
+```solidity
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
+
+contract PermitToken is ERC20, ERC20Permit {
+    constructor() ERC20("PermitToken", "PMT") ERC20Permit("PermitToken") {}
+}
+```
+
+Flow: User ký chữ ký EIP-712 (không tốn gas) → gửi chữ ký cho DeFi protocol → protocol gọi `permit(owner, spender, value, deadline, v, r, s)` để tự approve thay user trong cùng 1 transaction với hành động chính (VD: swap). Giảm 1 transaction, tiết kiệm gas, UX tốt hơn. Uniswap, Aave, Curve đều hỗ trợ.
+
+## PHẦN G — ERC721 (NFT)
+
+Mỗi Token là **duy nhất**, không thể thay thế: `Token #1 ≠ Token #2`.
+
+```solidity
+interface IERC721 {
+    function ownerOf(uint256 tokenId) external view returns (address);
+    function safeTransferFrom(address from, address to, uint256 tokenId) external;
+    function approve(address to, uint256 tokenId) external;
+    function setApprovalForAll(address operator, bool approved) external;
+}
+```
+
+### Ví dụ thực tế
+
+```solidity
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+contract MyNFT is ERC721, ERC721URIStorage, Ownable {
+    uint256 private _nextTokenId;
+
+    constructor() ERC721("MyNFT", "MNFT") Ownable(msg.sender) {}
+
+    function safeMint(address to, string memory uri) external onlyOwner returns (uint256) {
+        uint256 tokenId = _nextTokenId++;
+        _safeMint(to, tokenId);
+        _setTokenURI(tokenId, uri);
+        return tokenId;
+    }
+
+    function tokenURI(uint256 tokenId) public view override(ERC721, ERC721URIStorage) returns (string memory) {
+        return super.tokenURI(tokenId);
+    }
+}
+```
+
+* **`tokenURI()`** trả về metadata (thường là link JSON chứa image, traits).
+* **`safeTransferFrom()`** kiểm tra receiver có hỗ trợ nhận NFT (implement `onERC721Received`) hay không — an toàn hơn `transferFrom()` thuần vì tránh NFT bị kẹt vĩnh viễn trong contract không hỗ trợ.
+* **`approve()`** chỉ cấp quyền cho **1 tokenId cụ thể** — rủi ro thấp nếu bị lừa ký.
+* **`setApprovalForAll()`** cấp quyền cho **toàn bộ collection** — OpenSea yêu cầu để list nhiều NFT cùng lúc, nhưng rủi ro cao hơn nhiều nếu ký nhầm cho địa chỉ độc hại (một vector phishing rất phổ biến).
+* **`ERC721Enumerable`** (extension riêng) cho phép liệt kê token theo index (`tokenByIndex`, `tokenOfOwnerByIndex`) — tiện cho việc hiển thị toàn bộ collection nhưng tốn thêm gas mỗi lần mint/transfer do phải maintain mapping phụ, nên cân nhắc kỹ khi thiết kế contract lớn.
+
+## PHẦN H — ERC1155 (MULTI TOKEN)
+
+Một contract quản lý **nhiều loại token** cùng lúc — cả Fungible lẫn Non-Fungible.
+
+```solidity
+import "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+contract GameItems is ERC1155, Ownable {
+    uint256 public constant SWORD = 1;
+    uint256 public constant SHIELD = 2;
+    uint256 public constant POTION = 3;
+
+    constructor() ERC1155("https://game.com/api/item/{id}.json") Ownable(msg.sender) {}
+
+    function mint(address to, uint256 id, uint256 amount) external onlyOwner {
+        _mint(to, id, amount, "");
+    }
+}
+```
+
+### Batch Operations — lợi thế cốt lõi của ERC1155
+
+```solidity
+balanceOfBatch(address[] accounts, uint256[] ids) → uint256[]
+safeBatchTransferFrom(address from, address to, uint256[] ids, uint256[] amounts, bytes data)
+```
+
+Thay vì gọi 3 transaction riêng để chuyển Sword, Shield, Potion (như phải làm với ERC721/ERC20), `safeBatchTransferFrom()` chuyển tất cả trong **1 transaction duy nhất** — tiết kiệm gas đáng kể, đây chính là lý do GameFi/Metaverse ưu tiên ERC1155.
+
+## PHẦN I — ERC777
+
+ERC20 phiên bản nâng cao, có **hook** `tokensReceived()` tự động callback khi nhận token — mục tiêu là cải thiện UX (không cần `approve()` + `transferFrom()` 2 bước).
+
+### Rủi ro Reentrancy
+
+Chính hook này là vector gây ra vụ hack **imBTC / Lendf.Me (2020)**: hook cho phép contract nhận token thực thi code **ngay lập tức** khi token được gửi tới, tạo cơ hội reentrant vào chính giao dịch đang xử lý nếu contract nhận không có `nonReentrant` guard. Vì rủi ro này, ERC777 hiện **ít được dùng thực tế** dù có vẻ "tiên tiến" hơn ERC20 — phần lớn dự án enterprise vẫn chọn ERC20 + Permit thay vì ERC777.
+
+## PHẦN J — ERC4626 (VAULT STANDARD)
+
+Chuẩn hoá cách các Vault (Yearn, Aave, Lido, Restaking) nhận deposit và phát hành share token đại diện.
+
+```solidity
+interface IERC4626 {
+    function deposit(uint256 assets, address receiver) external returns (uint256 shares);
+    function withdraw(uint256 assets, address receiver, address owner) external returns (uint256 shares);
+    function previewDeposit(uint256 assets) external view returns (uint256 shares);
+    function previewRedeem(uint256 shares) external view returns (uint256 assets);
+}
+```
+
+### Liên kết với Inflation Attack (đã học Chương 12)
+
+ERC4626 chính là chuẩn bị khai thác Inflation Attack (First Depositor) nhiều nhất trong thực tế: attacker deposit 1 wei rồi donate token thẳng vào vault để thổi phồng tỷ lệ `assets/shares`, khiến depositor sau bị làm tròn về 0 share. Bản OpenZeppelin mới đã vá bằng kỹ thuật **virtual shares/offset** (thêm một lượng "decimal offset" ảo vào công thức tính share ngay từ đầu, khiến việc thao túng tỷ lệ trở nên cực kỳ tốn kém). Khi triển khai `deposit()`/`previewDeposit()` thực tế, luôn dùng bản OpenZeppelin mới nhất thay vì tự viết công thức chia tỷ lệ.
+
+## PHẦN K — ERC2981 (NFT ROYALTY)
+
+```solidity
+import "@openzeppelin/contracts/token/common/ERC2981.sol";
+
+contract RoyaltyNFT is ERC721, ERC2981, Ownable {
+    constructor() ERC721("RoyaltyNFT", "RNFT") Ownable(msg.sender) {
+        _setDefaultRoyalty(msg.sender, 500); // 5% = 500/10000
+    }
+}
+```
+
+Mỗi lần NFT được bán lại trên Marketplace hỗ trợ chuẩn này (OpenSea, LooksRare, Blur), creator tự động nhận royalty theo % đã cấu hình.
+
+## PHẦN L — ERC165 (INTERFACE DETECTION)
+
+```solidity
+function supportsInterface(bytes4 interfaceId) public view override returns (bool)
+```
+
+Cho phép contract khác kiểm tra xem một contract có hỗ trợ ERC721/ERC1155/ERC2981 hay không **trước khi** tương tác — tránh gọi nhầm hàm không tồn tại.
+
+## PHẦN M — WRAPPED TOKEN PATTERN (WETH)
+
+Ứng dụng ERC20 phổ biến nhất mà mọi dev Solidity nên đọc code đầu tiên: **wrap ETH thành ERC20** để tương thích với DeFi (vì AMM, Router... đều làm việc với ERC20, không xử lý native ETH trực tiếp).
+
+```solidity
+contract WETH is ERC20 {
+    constructor() ERC20("Wrapped Ether", "WETH") {}
+
+    function deposit() external payable {
+        _mint(msg.sender, msg.value);
+    }
+
+    function withdraw(uint256 amount) external {
+        _burn(msg.sender, amount);
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "ETH transfer failed");
+    }
+
+    receive() external payable {
+        _mint(msg.sender, msg.value);
+    }
+}
+```
+
+`deposit()` khoá ETH vào contract, mint ra WETH 1:1; `withdraw()` đốt WETH, trả lại ETH. Gần như mọi giao thức DeFi (Uniswap, Aave...) đều tương tác với WETH thay vì ETH thô.
+
+## PHẦN N — OPENZEPPELIN
+
+Enterprise không tự code từ đầu:
+
+```solidity
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/access/AccessControl.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+```
+
+Đã được audit sẵn, giảm bug, tiết kiệm thời gian phát triển.
+
+## PHẦN O — DOANH NGHIỆP THIẾT KẾ TOKEN NHƯ THẾ NÀO?
+
+Một dự án thực tế hiếm khi chỉ kế thừa duy nhất `ERC20`. Governance Token thường kết hợp `ERC20 + ERC20Permit + ERC20Votes + AccessControl + Pausable` — vừa hỗ trợ bỏ phiếu, vừa cho phép Permit tiết kiệm giao dịch, vừa tạm dừng được khi khẩn cấp.
+
+NFT Marketplace thường kế thừa `ERC721 + ERC721URIStorage + ERC2981 + Ownable` — lưu metadata và đảm bảo Royalty tự động.
+
+GameFi ưu tiên `ERC1155` thay vì hàng chục contract ERC721 riêng lẻ, quản lý đồng thời vật phẩm tiêu hao, tài nguyên, trang bị, NFT hiếm trong cùng 1 contract, giảm chi phí triển khai và gas nhờ Batch Operations.
+
+## PHẦN P — SO SÁNH TOKEN STANDARD (bao gồm Gas Cost)
+
+| Tiêu chuẩn | Có thể thay thế | Gas Deploy | Gas Transfer | Ứng dụng phổ biến |
+|---|---|---|---|---|
+| ERC20 | Có | Thấp | Thấp (~50k gas) | Stablecoin, Governance, Utility |
+| ERC721 | Không | Trung bình | Trung bình (~80-100k gas) | NFT Art, PFP, Land |
+| ERC1155 | Cả hai | Cao hơn ERC721 khi deploy | **Thấp nhất khi batch** (nhiều token/1 tx) | GameFi, Metaverse |
+| ERC777 | Có | Cao (do hook) | Cao hơn ERC20 | Ít dùng — rủi ro reentrancy |
+| ERC2612 | Có | Thêm nhẹ so với ERC20 | Approve off-chain = 0 gas | DeFi |
+| ERC4626 | Có | Trung bình | Tuỳ logic vault | Yield Farming, Staking |
+| ERC2981 | NFT | Nhẹ (chỉ thêm 1 hàm) | — | NFT Marketplace |
+
+**Lưu ý:** ERC1155 tốn gas deploy hơn ERC721 do phức tạp hơn, nhưng khi cần chuyển **nhiều loại token cùng lúc**, batch transfer của ERC1155 rẻ hơn đáng kể so với gọi transfer lặp lại nhiều lần trên ERC721/ERC20.
+
+## PHẦN Q — CÂU HỎI PHỎNG VẤN
+
+**1. Tại sao DEX cần `approve()` trước khi `swap()`?**
+Token nằm trong ví người dùng, contract không tự ý chuyển token của người khác được. Người dùng phải cấp quyền qua `approve()`, DEX mới dùng `transferFrom()` để chuyển vào Pool.
+
+**2. Tại sao ERC20 không dùng số thực?**
+EVM chỉ hỗ trợ `uint`. Số thập phân chỉ là quy ước hiển thị qua `decimals`.
+
+**3. Khi nào dùng ERC721, khi nào ERC1155?**
+ERC721 cho tài sản độc nhất (NFT art, bất động sản số). ERC1155 cho hệ thống cần quản lý nhiều loại tài sản (GameFi) để tối ưu gas qua batch operations.
+
+**4. Permit (ERC2612) mang lại lợi ích gì?**
+Ký off-chain thay vì gửi transaction `approve()` — giảm 1 giao dịch, tiết kiệm gas, cải thiện UX.
+
+**5. Vì sao ERC777 ít được dùng dù có hook tiện lợi hơn ERC20?**
+Vì hook `tokensReceived()` tạo cơ hội reentrancy nếu contract nhận không phòng vệ đúng cách (vụ hack Lendf.Me là ví dụ điển hình).
+
+**6. Infinite approval nguy hiểm ở điểm nào?**
+Nếu spender contract bị hack, toàn bộ token đã approve vô hạn có thể bị rút sạch ngay lập tức — không phải lỗi của token mà là rủi ro UX/thiết kế.
+
+---
+
