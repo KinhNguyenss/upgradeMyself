@@ -8,14 +8,14 @@ export default function Header({
   onBackToHome,
 }) {
   return (
-    <header className="sticky top-0 z-30 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm">
+    <header className="sticky top-0 z-30 bg-surface-50/80 dark:bg-surface-950/80 backdrop-blur-md layout-border-b">
       <div className="flex items-center justify-between px-4 md:px-6 h-14">
         {/* Left: Mobile menu + Breadcrumb */}
         <div className="flex items-center gap-3 min-w-0">
           {/* Mobile hamburger */}
           <button
             onClick={onMobileMenuOpen}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors"
+            className="lg:hidden p-1.5 rounded-md hover:bg-surface-200/50 dark:hover:bg-surface-800/60 text-surface-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <Menu size={20} />
           </button>
@@ -24,7 +24,7 @@ export default function Header({
           <nav className="flex items-center gap-1.5 text-sm min-w-0">
             <button 
               onClick={onBackToHome}
-              className="text-gray-400 dark:text-gray-500 hover:text-brand-600 dark:hover:text-brand-400 shrink-0 hidden sm:block text-xs font-bold uppercase tracking-wider transition-colors"
+              className="text-surface-400 dark:text-surface-500 hover:text-surface-800 dark:hover:text-surface-200 shrink-0 hidden sm:block text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:underline"
             >
               KinhNguyen Courses
             </button>
@@ -32,9 +32,9 @@ export default function Header({
               <>
                 <ChevronRight
                   size={14}
-                  className="text-gray-300 dark:text-gray-600 shrink-0 hidden sm:block"
+                  className="text-surface-300 dark:text-surface-700 shrink-0 hidden sm:block"
                 />
-                <span className="text-gray-500 dark:text-gray-400 shrink-0 hidden sm:block text-xs">
+                <span className="text-surface-500 dark:text-surface-400 shrink-0 hidden sm:block text-[13px] font-medium">
                   {breadcrumb.category}
                 </span>
               </>
@@ -43,9 +43,9 @@ export default function Header({
               <>
                 <ChevronRight
                   size={14}
-                  className="text-gray-300 dark:text-gray-600 shrink-0"
+                  className="text-surface-300 dark:text-surface-700 shrink-0"
                 />
-                <span className="text-gray-900 dark:text-white font-semibold text-sm truncate">
+                <span className="text-surface-900 dark:text-surface-100 font-semibold text-[13px] truncate">
                   {breadcrumb.topic}
                 </span>
               </>
@@ -58,7 +58,7 @@ export default function Header({
           <button
             onClick={onBackToHome}
             title="Back to Courses"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-all duration-200 text-sm font-medium shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-surface-200 dark:border-surface-800 bg-white dark:bg-surface-900 hover:bg-surface-50 dark:hover:bg-surface-800 text-surface-600 dark:text-surface-300 transition-all duration-150 text-[13px] font-medium shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <Home size={16} />
             <span className="hidden sm:inline">Home</span>
@@ -68,7 +68,7 @@ export default function Header({
           <button
             onClick={onToggleDark}
             title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-all duration-200 text-sm font-medium shadow-sm"
+            className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-surface-200 dark:border-surface-800 bg-white dark:bg-surface-900 hover:bg-surface-50 dark:hover:bg-surface-800 text-surface-600 dark:text-surface-300 transition-all duration-150 text-[13px] font-medium shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <span className="relative w-4 h-4">
               <Sun

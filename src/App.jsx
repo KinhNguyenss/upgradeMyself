@@ -54,6 +54,11 @@ export default function App() {
   const [breadcrumb, setBreadcrumb] = useState({ category: "", topic: "" });
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const [visitedTopics, setVisitedTopics] = useState(() => {
+    const saved = localStorage.getItem("jsguide-visited");
+    return saved ? JSON.parse(saved) : {};
+  });
+
   // Apply dark class on <html>
   useEffect(() => {
     const root = document.documentElement;
@@ -64,6 +69,11 @@ export default function App() {
     }
     localStorage.setItem("jsguide-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
+
+  // Persist visited topics
+  useEffect(() => {
+    localStorage.setItem("jsguide-visited", JSON.stringify(visitedTopics));
+  }, [visitedTopics]);
 
   const courseData = useMemo(() => {
     switch (currentCourse) {
@@ -109,6 +119,7 @@ export default function App() {
   const handleSelectTopic = useCallback(
     (topicId, categoryTitle) => {
       setActiveTopicId(topicId);
+      setVisitedTopics(prev => ({ ...prev, [topicId]: true }));
       const section = courseData.sections[topicId];
       setBreadcrumb({
         category: categoryTitle,
@@ -124,6 +135,7 @@ export default function App() {
     setCurrentCourse(courseId);
     const defaults = COURSE_DEFAULTS[courseId] || COURSE_DEFAULTS["js"];
     setActiveTopicId(defaults.topicId);
+    setVisitedTopics(prev => ({ ...prev, [defaults.topicId]: true }));
     setBreadcrumb(defaults.breadcrumb);
   }, []);
 
@@ -136,13 +148,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex">
+    <div className="min-h-screen bg-surface-50 dark:bg-surface-950 flex">
       {/* Left Sidebar */}
       <Sidebar
         navigationData={courseData.navigation}
         courseTitle={courseData.title}
         courseSubtitle={courseData.subtitle}
         activeTopicId={activeTopicId}
+        visitedTopics={visitedTopics}
         onSelectTopic={handleSelectTopic}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
@@ -160,8 +173,13 @@ export default function App() {
         />
 
         {/* Scrollable Content */}
-        <main className="flex-1 bg-gray-50 dark:bg-gray-950">
-          <MainContent section={currentSection} />
+        <main className="flex-1 bg-surface-50 dark:bg-surface-950">
+          <MainContent 
+            section={currentSection}
+            navigationData={courseData.navigation}
+            activeTopicId={activeTopicId}
+            onSelectTopic={handleSelectTopic}
+          />
         </main>
       </div>
     </div>

@@ -25,29 +25,29 @@ const CodeBlock = memo(({ code, language = "javascript", label }) => {
   }, [code]);
 
   return (
-    <div className="rounded-xl overflow-hidden border border-gray-700 shadow-lg my-4 group">
+    <div className="rounded-xl overflow-hidden border border-surface-700 shadow-elevated my-6 group">
       {/* Code header bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-gray-800 border-b border-gray-700">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-surface-900 border-b border-surface-800">
         <div className="flex items-center gap-2">
           {/* Traffic light dots */}
           <span className="w-2.5 h-2.5 rounded-full bg-red-500 opacity-80" />
           <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 opacity-80" />
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 opacity-80" />
           {label && (
-            <span className="ml-3 text-xs text-gray-400 font-mono">{label}</span>
+            <span className="ml-3 text-xs text-surface-400 font-mono">{label}</span>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 font-mono uppercase tracking-wider">
+          <span className="text-xs text-surface-500 font-mono uppercase tracking-wider">
             {language}
           </span>
           <button
             onClick={handleCopy}
             title="Copy code"
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all duration-200 ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               copied
-                ? "bg-green-600/20 text-green-400 border border-green-600/30"
-                : "bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-gray-200 border border-gray-600"
+                ? "bg-emerald-600/20 text-emerald-400 border border-emerald-600/30"
+                : "bg-surface-800 text-surface-300 hover:bg-surface-700 hover:text-surface-100 border border-surface-700"
             }`}
           >
             {copied ? (
@@ -88,7 +88,7 @@ const CodeBlock = memo(({ code, language = "javascript", label }) => {
         }}
         codeTagProps={{
           style: {
-            fontFamily: "'Fira Code', 'JetBrains Mono', Consolas, monospace",
+            fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
           },
         }}
       >
